@@ -1,3 +1,5 @@
+import { DAFTAR_IKAN } from "./memancing.js";
+
 const KUNCI_SIMPAN = "memancing-save-v1";
 
 const DAFTAR_JORAN = [
@@ -14,7 +16,8 @@ const DAFTAR_QUEST = [
   { id: "tangkap10", nama: "Nelayan Pulau", tugas: "Tangkap 10 ikan", target: 10, hadiah: 120, progres: (s) => s.statistik.tangkap }
 ];
 
-const HARGA_RARITY = { Common: 10, Rare: 35, Epic: 90, Legendary: 250 };
+const HARGA_RARITY = { Common: 10, Uncommon: 20, Rare: 35, Epic: 90, Legendary: 250, Mythic: 800, Secret: 2500 };
+const XP_RARITY = { Common: 8, Uncommon: 14, Rare: 25, Epic: 45, Legendary: 90, Mythic: 200, Secret: 500 };
 
 function keadaanAwal() {
   return {
@@ -23,6 +26,9 @@ function keadaanAwal() {
     joranDimiliki: ["kayu"],
     joranDipakai: "kayu",
     questSelesai: [],
+    level: 1,
+    xp: 0,
+    indexIkan: [],
     statistik: { tangkap: 0, rare: 0, koinJual: 0 }
   };
 }
@@ -39,12 +45,14 @@ export function buatSistemTas({ status }) {
   const isi = document.querySelector("#isi-panel");
   const labelKoin = document.querySelector("#jumlah-koin");
   const labelBag = document.querySelector("#jumlah-bag");
+  const labelLevel = document.querySelector("#jumlah-level");
   let mode = "bag";
 
   function simpanKeadaan() {
     try { localStorage.setItem(KUNCI_SIMPAN, JSON.stringify(simpan)); } catch { /* abaikan */ }
     labelKoin.textContent = simpan.koin;
     labelBag.textContent = simpan.ikan.length ? `(${simpan.ikan.length})` : "";
+    if (labelLevel) labelLevel.textContent = simpan.level;
   }
 
   function joranAktif() {
@@ -59,7 +67,7 @@ export function buatSistemTas({ status }) {
     judul.textContent = "🎒 Bag";
     if (!simpan.ikan.length) {
       isi.innerHTML = `<p class="panel-kosong">Bag masih kosong. Tangkap ikan dulu, nanti ikannya masuk ke sini.</p>
-        <p>🪙 Koin: <strong>${simpan.koin}</strong> • Joran: <strong>${joranAktif().nama}</strong></p>`;
+        <p>⭐ Level <strong>${simpan.level}</strong> • XP ${simpan.xp}/${simpan.level * 50}<br>🪙 Koin: <strong>${simpan.koin}</strong> • Joran: <strong>${joranAktif().nama}</strong></p>`;
       return;
     }
     const grup = new Map();
@@ -70,7 +78,7 @@ export function buatSistemTas({ status }) {
       grup.set(kunci, g);
     }
     isi.innerHTML = `
-      <p>🪙 Koin: <strong>${simpan.koin}</strong> • Joran: <strong>${joranAktif().nama}</strong></p>
+      <p>⭐ Level <strong>${simpan.level}</strong> • XP ${simpan.xp}/${simpan.level * 50}<br>🪙 Koin: <strong>${simpan.koin}</strong> • Joran: <strong>${joranAktif().nama}</strong></p>
       ${[...grup.values()].map((g) => `
         <div class="baris-sistem"><span>🐟 <strong>${g.nama}</strong><br><small>${g.rarity} • ${g.jumlah} ekor • ${g.beratTotal.toFixed(2)} kg</small></span>
         <strong>${g.nilaiTotal} 🪙</strong></div>`).join("")}
@@ -104,9 +112,20 @@ export function buatSistemTas({ status }) {
     }).join("");
   }
 
+  function renderIndex() {
+    judul.textContent = "📖 Fish Index";
+    const ditemukan = new Set(simpan.indexIkan || []);
+    isi.innerHTML = `<p>Terkumpul <strong>${ditemukan.size}/${DAFTAR_IKAN.length}</strong> jenis ikan.</p>` +
+      DAFTAR_IKAN.map((ikan) => {
+        const ada = ditemukan.has(ikan.nama);
+        return `<div class="baris-sistem"><span>${ada ? "🐟" : "❓"} <strong>${ada ? ikan.nama : "???"}</strong><br><small>${ikan.rarity}</small></span><strong>${ada ? "Ditemukan" : "Belum"}</strong></div>`;
+      }).join("");
+  }
+
   function render() {
     if (mode === "shop") renderShop();
     else if (mode === "quest") renderQuest();
+    else if (mode === "index") renderIndex();
     else renderBag();
   }
 
@@ -155,10 +174,19 @@ export function buatSistemTas({ status }) {
   });
 
   function catatIkan(ikan, berat) {
-    const nilai = Math.max(1, Math.round((HARGA_RARITY[ikan.rarity] || 10) * berat));
-    simpan.ikan.push({ nama: ikan.nama, rarity: ikan.rarity, berat, nilai });
+    const nilai = Math.max(1, Math.round((HARGA_RARITY[ikan.rarity] || 10) * berat * (ikan.pengaliNilai || 1)));
+    simpan.ikan.push({ nama: ikan.namaTampil || ikan.nama, rarity: ikan.rarity, berat, nilai });
     simpan.statistik.tangkap++;
     if (ikan.rarity !== "Common") simpan.statistik.rare++;
+    if (!simpan.indexIkan) simpan.indexIkan = [];
+    if (!simpan.indexIkan.includes(ikan.nama)) simpan.indexIkan.push(ikan.nama);
+    simpan.xp = (simpan.xp || 0) + (XP_RARITY[ikan.rarity] || 8);
+    while (simpan.xp >= simpan.level * 50) {
+      simpan.xp -= simpan.level * 50;
+      simpan.level++;
+      simpan.koin += 25;
+      status.textContent = `Naik Level ${simpan.level}! Bonus 25 koin.`;
+    }
     simpanKeadaan();
     if (!panel.hidden) render();
     return nilai;

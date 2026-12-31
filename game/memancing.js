@@ -1,11 +1,28 @@
 import * as THREE from "three";
 
-const DAFTAR_IKAN = [
-  { nama: "Ikan Daun", warnaTanda: "#7ee787", rarity: "Common", warna: 0x69c24a, berat: [0.2, 1.2], peluang: 45 },
-  { nama: "Ikan Pasir", warnaTanda: "#ffe08a", rarity: "Common", warna: 0xe8c96a, berat: [0.3, 1.8], peluang: 30 },
-  { nama: "Ikan Karang Biru", warnaTanda: "#38b6ff", rarity: "Rare", warna: 0x2f9be8, berat: [0.8, 3.5], peluang: 15 },
-  { nama: "Ikan Senja", warnaTanda: "#c77dff", rarity: "Epic", warna: 0xff7a45, berat: [1.5, 6], peluang: 7 },
-  { nama: "Ikan Mahkota Emas", warnaTanda: "#ffd60a", rarity: "Legendary", warna: 0xffc928, berat: [3, 12], peluang: 3 }
+export const DAFTAR_IKAN = [
+  { nama: "Ikan Daun", warnaTanda: "#7ee787", rarity: "Common", warna: 0x69c24a, berat: [0.2, 1.2], peluang: 24 },
+  { nama: "Ikan Pasir", warnaTanda: "#ffe08a", rarity: "Common", warna: 0xe8c96a, berat: [0.3, 1.8], peluang: 20 },
+  { nama: "Ikan Lumut", warnaTanda: "#7ee787", rarity: "Common", warna: 0x4d9b57, berat: [0.2, 1.5], peluang: 16 },
+  { nama: "Ikan Kerang", warnaTanda: "#a8e063", rarity: "Uncommon", warna: 0xd9a7c7, berat: [0.5, 2.4], peluang: 12 },
+  { nama: "Ikan Awan", warnaTanda: "#a8e063", rarity: "Uncommon", warna: 0xdff4ff, berat: [0.4, 2.2], peluang: 9 },
+  { nama: "Ikan Karang Biru", warnaTanda: "#38b6ff", rarity: "Rare", warna: 0x2f9be8, berat: [0.8, 3.5], peluang: 7 },
+  { nama: "Ikan Bambu", warnaTanda: "#38b6ff", rarity: "Rare", warna: 0x3fae6a, berat: [0.7, 3.2], peluang: 5 },
+  { nama: "Ikan Senja", warnaTanda: "#c77dff", rarity: "Epic", warna: 0xff7a45, berat: [1.5, 6], peluang: 3.2 },
+  { nama: "Ikan Petir", warnaTanda: "#c77dff", rarity: "Epic", warna: 0xffe14d, berat: [1.2, 5], peluang: 2 },
+  { nama: "Ikan Mahkota Emas", warnaTanda: "#ffd60a", rarity: "Legendary", warna: 0xffc928, berat: [3, 12], peluang: 1 },
+  { nama: "Ikan Bulan Perak", warnaTanda: "#ffd60a", rarity: "Legendary", warna: 0xc0d6e4, berat: [2.5, 10], peluang: 0.6 },
+  { nama: "Leviathan Kecil", warnaTanda: "#ff4d6d", rarity: "Mythic", warna: 0x7b2ff7, berat: [8, 25], peluang: 0.18 },
+  { nama: "Ikan Gerhana", warnaTanda: "#ffffff", rarity: "Secret", warna: 0x1b263b, berat: [5, 20], peluang: 0.04 }
+];
+
+const DAFTAR_MUTASI = [
+  { nama: "", peluang: 88, pengali: 1 },
+  { nama: "Albino", peluang: 4, pengali: 2, warna: 0xffffff },
+  { nama: "Golden", peluang: 3, pengali: 3, warna: 0xffd60a },
+  { nama: "Frozen", peluang: 2, pengali: 4, warna: 0x9be7ff },
+  { nama: "Volcanic", peluang: 1.5, pengali: 5, warna: 0xff5a3c },
+  { nama: "Prismatic", peluang: 0.5, pengali: 10, warna: 0xff4dd2 }
 ];
 
 function bahan(warna) {
@@ -124,10 +141,26 @@ function pilihIkan(bonusLangka = 1) {
     acak -= bobot(ikan);
     if (acak <= 0) {
       const berat = ikan.berat[0] + Math.random() * (ikan.berat[1] - ikan.berat[0]);
-      return { ...ikan, beratHasil: berat };
+      let acakMutasi = Math.random() * 100;
+      let mutasi = DAFTAR_MUTASI[0];
+      for (const calon of DAFTAR_MUTASI) {
+        acakMutasi -= calon.peluang;
+        if (acakMutasi <= 0) { mutasi = calon; break; }
+      }
+      const shiny = Math.random() < 0.05;
+      const namaTampil = [shiny ? "Shiny" : "", mutasi.nama, ikan.nama].filter(Boolean).join(" ");
+      return {
+        ...ikan,
+        beratHasil: berat,
+        mutasi: mutasi.nama,
+        shiny,
+        namaTampil,
+        pengaliNilai: mutasi.pengali * (shiny ? 2 : 1),
+        warna: mutasi.warna || ikan.warna
+      };
     }
   }
-  return { ...DAFTAR_IKAN[0], beratHasil: 0.5 };
+  return { ...DAFTAR_IKAN[0], beratHasil: 0.5, mutasi: "", shiny: false, namaTampil: DAFTAR_IKAN[0].nama, pengaliNilai: 1 };
 }
 
 export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombolAuto, meter, isiMeter, kartuIkan, tas }) {
@@ -342,9 +375,9 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
     meter.classList.remove("tampil");
     ubahTombol(autoAktif ? "🤖 Auto…" : "🎣 Lempar Lagi", autoAktif ? "menunggu" : "");
     const nilai = tas ? tas.catatIkan(ikanTerpilih, ikanTerpilih.beratHasil) : 0;
-    status.textContent = `Dapat ${ikanTerpilih.nama}! Masuk Bag, nilai ${nilai} koin.`;
+    status.textContent = `Dapat ${ikanTerpilih.namaTampil}! Masuk Bag, nilai ${nilai} koin.`;
     kartuIkan.innerHTML =
-      `<strong>🐟 ${ikanTerpilih.nama}</strong>` +
+      `<strong>🐟 ${ikanTerpilih.namaTampil}</strong>` +
       `<span>${ikanTerpilih.rarity} • ${ikanTerpilih.beratHasil.toFixed(2)} kg • ${nilai} 🪙</span>`;
     kartuIkan.classList.add("tampil");
   }
