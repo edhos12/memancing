@@ -31,6 +31,16 @@
     <button id="tombol-auto" class="tombol-auto" type="button" aria-pressed="false">AUTO OFF</button>
     <button id="tombol-aksi" class="tombol-aksi" type="button">🎣 Lempar</button>
     <div id="kartu-ikan" aria-live="polite"></div>
+    <nav class="menu-atas" aria-label="Menu game">
+      <span class="pil-koin">🪙 <strong id="jumlah-koin">0</strong></span>
+      <button type="button" data-panel="bag">🎒 Bag <span id="jumlah-bag"></span></button>
+      <button type="button" data-panel="quest">📜 Quest</button>
+      <button type="button" data-panel="shop">🛒 Shop</button>
+    </nav>
+    <section id="panel-sistem" hidden aria-label="Panel Bag Quest Shop">
+      <header><h2 id="judul-panel">🎒 Bag</h2><button id="tutup-panel" type="button" aria-label="Tutup">×</button></header>
+      <div id="isi-panel"></div>
+    </section>
   </main>
   <script type="module" src="engine/mesin.js"></script>
 </body>
