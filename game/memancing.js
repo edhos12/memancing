@@ -116,11 +116,12 @@ function buatTandaSeru() {
   return tanda;
 }
 
-function pilihIkan() {
-  const total = DAFTAR_IKAN.reduce((jumlah, ikan) => jumlah + ikan.peluang, 0);
+function pilihIkan(bonusLangka = 1) {
+  const bobot = (ikan) => ikan.peluang * (ikan.rarity === "Common" ? 1 : bonusLangka);
+  const total = DAFTAR_IKAN.reduce((jumlah, ikan) => jumlah + bobot(ikan), 0);
   let acak = Math.random() * total;
   for (const ikan of DAFTAR_IKAN) {
-    acak -= ikan.peluang;
+    acak -= bobot(ikan);
     if (acak <= 0) {
       const berat = ikan.berat[0] + Math.random() * (ikan.berat[1] - ikan.berat[0]);
       return { ...ikan, beratHasil: berat };
@@ -129,7 +130,7 @@ function pilihIkan() {
   return { ...DAFTAR_IKAN[0], beratHasil: 0.5 };
 }
 
-export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombolAuto, meter, isiMeter, kartuIkan }) {
+export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombolAuto, meter, isiMeter, kartuIkan, tas }) {
   const tanganKanan = karakter.userData.anggota.tanganKanan;
   const joran = buatJoran();
   tanganKanan.add(joran);
@@ -182,12 +183,12 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
 
   function arahAirTerdekat() {
     const { x, z } = karakter.position;
-    if (x > 16.5 && z >= 1.7 && z <= 7.3) return Math.PI / 2; // ujung dermaga: ke kanan
+    if (x > 30.5 && z >= 3.4 && z <= 8.6) return Math.PI / 2; // ujung dermaga: ke kanan
     const jarak = [
-      { arah: Math.PI / 2, sisa: 17 - x },
-      { arah: -Math.PI / 2, sisa: x + 17 },
-      { arah: 0, sisa: 11 - z },
-      { arah: Math.PI, sisa: z + 11 }
+      { arah: Math.PI / 2, sisa: 30 - x },
+      { arah: -Math.PI / 2, sisa: x + 30 },
+      { arah: 0, sisa: 18 - z },
+      { arah: Math.PI, sisa: z + 18 }
     ];
     jarak.sort((a, b) => a.sisa - b.sisa);
     return jarak[0].arah;
@@ -260,8 +261,8 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
   }
 
   function diAir(x, z) {
-    const diPulau = x >= -19 && x <= 19 && z >= -13 && z <= 13;
-    const diDermaga = x >= 12 && x <= 31 && z >= 1.4 && z <= 7.6;
+    const diPulau = x >= -32 && x <= 32 && z >= -20 && z <= 20;
+    const diDermaga = x >= 26 && x <= 49 && z >= 2.8 && z <= 9.2;
     return !diPulau && !diDermaga;
   }
 
@@ -280,7 +281,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
 
     keadaan = "menunggu";
     waktuKeadaan = 0;
-    waktuSambar = 1.8 + Math.random() * 3.2;
+    waktuSambar = (1.8 + Math.random() * 3.2) * (tas?.joranAktif().kecepatan || 1);
     ubahTombol("🎣 Menunggu…", "menunggu");
     status.textContent = "Pelampung di air. Tunggu ikan menyambar…";
   }
@@ -312,7 +313,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       const kekuatan = ikanTerpilih?.rarity === "Legendary" ? 0.09
         : ikanTerpilih?.rarity === "Epic" ? 0.11
         : ikanTerpilih?.rarity === "Rare" ? 0.14 : 0.17;
-      progresTarik = Math.min(1, progresTarik + kekuatan);
+      progresTarik = Math.min(1, progresTarik + kekuatan * (tas?.joranAktif().tarik || 1));
       ayunanJoran = Math.max(ayunanJoran, 0.65);
       isiMeter.style.width = `${Math.round(progresTarik * 100)}%`;
       if (progresTarik >= 1) ikanDidapat();
@@ -340,10 +341,11 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
     tandaSeru.visible = false;
     meter.classList.remove("tampil");
     ubahTombol(autoAktif ? "🤖 Auto…" : "🎣 Lempar Lagi", autoAktif ? "menunggu" : "");
-    status.textContent = `Dapat ${ikanTerpilih.nama}!`;
+    const nilai = tas ? tas.catatIkan(ikanTerpilih, ikanTerpilih.beratHasil) : 0;
+    status.textContent = `Dapat ${ikanTerpilih.nama}! Masuk Bag, nilai ${nilai} koin.`;
     kartuIkan.innerHTML =
       `<strong>🐟 ${ikanTerpilih.nama}</strong>` +
-      `<span>${ikanTerpilih.rarity} • ${ikanTerpilih.beratHasil.toFixed(2)} kg</span>`;
+      `<span>${ikanTerpilih.rarity} • ${ikanTerpilih.beratHasil.toFixed(2)} kg • ${nilai} 🪙</span>`;
     kartuIkan.classList.add("tampil");
   }
 
@@ -441,7 +443,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       pelampung.position.y = -0.42 + Math.sin(waktu * 2.4) * 0.07;
       perbaruiSenar(pelampung.position);
       if (waktuKeadaan >= waktuSambar) {
-        ikanTerpilih = pilihIkan();
+        ikanTerpilih = pilihIkan(tas?.joranAktif().langka || 1);
         ikanVisual.traverse((bagian) => {
           if (bagian.isMesh && bagian.material.color.getHex() !== 0x14202b) {
             bagian.material = bahan(ikanTerpilih.warna);
