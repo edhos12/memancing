@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Memancing</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="stage">
+    <div id="game"></div>
+    <section class="panel" aria-label="Informasi game">
+      <h1>🎣 Memancing</h1>
+      <p>Wadah mesin pertama sudah hidup.</p>
+      <p>Klik dunia 3D, lalu tahan tombol <strong>D</strong> untuk menggerakkan karakter ke kanan.</p>
+      <p id="status">Karakter menunggu tombol D.</p>
+    </section>
+  </main>
+  <script type="module" src="engine/mesin.js"></script>
+</body>
+</html>
