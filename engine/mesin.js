@@ -1,12 +1,19 @@
 import { buatDunia } from "./dunia.js";
 import { buatKarakter } from "./karakter.js";
 import { buatPembacaTombol } from "./tombol.js";
+import { buatKameraRoblox } from "./kamera.js";
+import { buatAnalog } from "./analog.js";
 
 const tempat = document.querySelector("#game");
 const status = document.querySelector("#status");
 const { scene, camera, renderer } = buatDunia(tempat);
 const karakter = buatKarakter();
 const tombol = buatPembacaTombol();
+const kamera = buatKameraRoblox(camera, renderer.domElement);
+const analog = buatAnalog(
+  document.querySelector("#analog"),
+  document.querySelector("#analog-tongkat")
+);
 const { tanganKiri, tanganKanan, kakiKiri, kakiKanan } = karakter.userData.anggota;
 
 scene.add(karakter);
@@ -38,42 +45,42 @@ function putarKeArah(arahX, arahZ, delta) {
   karakter.rotation.y += selisih * Math.min(1, delta * 14);
 }
 
-function namaArah(arahX, arahZ) {
-  if (arahX > 0 && arahZ < 0) return "kanan-depan";
-  if (arahX > 0 && arahZ > 0) return "kanan-belakang";
-  if (arahX < 0 && arahZ < 0) return "kiri-depan";
-  if (arahX < 0 && arahZ > 0) return "kiri-belakang";
-  if (arahX > 0) return "kanan";
-  if (arahX < 0) return "kiri";
-  if (arahZ < 0) return "depan";
-  return "belakang";
-}
-
 function putaran(waktuSekarang) {
   const delta = Math.min((waktuSekarang - waktuTerakhir) / 1000, 0.05);
   waktuTerakhir = waktuSekarang;
 
-  let arahX = 0;
-  let arahZ = 0;
+  // Masukan layar: x = kanan/kiri, y = bawah/atas.
+  let masukanX = 0;
+  let masukanY = 0;
 
-  if (tombol.ditekan("KeyW")) arahZ -= 1;
-  if (tombol.ditekan("KeyS")) arahZ += 1;
-  if (tombol.ditekan("KeyA")) arahX -= 1;
-  if (tombol.ditekan("KeyD")) arahX += 1;
+  if (tombol.ditekan("KeyW")) masukanY -= 1;
+  if (tombol.ditekan("KeyS")) masukanY += 1;
+  if (tombol.ditekan("KeyA")) masukanX -= 1;
+  if (tombol.ditekan("KeyD")) masukanX += 1;
 
-  const sedangJalan = arahX !== 0 || arahZ !== 0;
+  const nilaiAnalog = analog.nilai();
+  masukanX += nilaiAnalog.x;
+  masukanY += nilaiAnalog.y;
+
+  const kekuatanMasukan = Math.min(1, Math.hypot(masukanX, masukanY));
+  const sedangJalan = kekuatanMasukan > 0.01;
   const tanah = tinggiTanah(karakter.position.x, karakter.position.z);
 
   if (sedangJalan) {
-    // Jalan miring tidak boleh lebih cepat daripada jalan lurus.
-    const panjang = Math.hypot(arahX, arahZ);
-    arahX /= panjang;
-    arahZ /= panjang;
+    const panjang = Math.hypot(masukanX, masukanY);
+    masukanX /= panjang;
+    masukanY /= panjang;
 
-    const langkahX = arahX * kecepatan * delta;
-    const langkahZ = arahZ * kecepatan * delta;
+    // Arah jalan mengikuti kamera seperti Roblox:
+    // analog/W ke atas berarti menjauhi kamera, D/analog kanan berarti kanan layar.
+    const { depan, kanan } = kamera.arah();
+    const arahX = kanan.x * masukanX - depan.x * masukanY;
+    const arahZ = kanan.z * masukanX - depan.z * masukanY;
 
-    // Gerakkan X dan Z terpisah supaya karakter bisa menyusuri tepi pulau/dermaga.
+    const langkah = kecepatan * kekuatanMasukan * delta;
+    const langkahX = arahX * langkah;
+    const langkahZ = arahZ * langkah;
+
     if (bolehBerdiri(karakter.position.x + langkahX, karakter.position.z)) {
       karakter.position.x += langkahX;
     }
@@ -83,7 +90,7 @@ function putaran(waktuSekarang) {
 
     putarKeArah(arahX, arahZ, delta);
 
-    faseLangkah += delta * 11;
+    faseLangkah += delta * 11 * Math.max(0.45, kekuatanMasukan);
     const ayunan = Math.sin(faseLangkah) * 0.75;
     kakiKiri.rotation.x = ayunan;
     kakiKanan.rotation.x = -ayunan;
@@ -93,7 +100,7 @@ function putaran(waktuSekarang) {
     karakter.position.y = tanah + Math.abs(Math.sin(faseLangkah)) * 0.09;
 
     status.textContent =
-      `Karakter berjalan ke ${namaArah(arahX, arahZ)}. ` +
+      `Karakter berjalan mengikuti arah kamera. ` +
       `X = ${karakter.position.x.toFixed(1)}, Z = ${karakter.position.z.toFixed(1)}.`;
   } else {
     const kembali = Math.min(1, delta * 12);
@@ -103,6 +110,7 @@ function putaran(waktuSekarang) {
     karakter.position.y += (tanah - karakter.position.y) * kembali;
   }
 
+  kamera.ikuti(karakter, delta);
   renderer.render(scene, camera);
   requestAnimationFrame(putaran);
 }
