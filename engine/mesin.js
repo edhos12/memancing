@@ -4,6 +4,7 @@ import { buatPembacaTombol } from "./tombol.js";
 import { buatKameraRoblox } from "./kamera.js";
 import { buatAnalog } from "./analog.js";
 import { buatSistemMemancing } from "../game/memancing.js";
+import { buatSistemTas } from "../game/tas.js";
 
 const tempat = document.querySelector("#game");
 const status = document.querySelector("#status");
@@ -17,7 +18,9 @@ const analog = buatAnalog(
 );
 const { tanganKiri, tanganKanan, kakiKiri, kakiKanan } = karakter.userData.anggota;
 
+karakter.position.set(0, 0.35, 8);
 scene.add(karakter);
+const sistemTas = buatSistemTas({ status });
 const sistemMemancing = buatSistemMemancing({
   scene,
   karakter,
@@ -26,7 +29,8 @@ const sistemMemancing = buatSistemMemancing({
   meter: document.querySelector("#meter-tenaga"),
   isiMeter: document.querySelector("#isi-meter"),
   kartuIkan: document.querySelector("#kartu-ikan"),
-  tombolAuto: document.querySelector("#tombol-auto")
+  tombolAuto: document.querySelector("#tombol-auto"),
+  tas: sistemTas
 });
 
 let waktuTerakhir = performance.now();
@@ -35,14 +39,22 @@ const kecepatan = 6;
 const tinggiPulau = 0.35;
 const tinggiDermaga = 0.73;
 
+const POHON = [
+  [-27, -13], [-27, 3], [-24, 13], [-12, -14], [-8, 12], [0, -14], [4, 13],
+  [11, -12], [16, 13], [22, -13], [25, 13], [-2, -7], [9, 8], [19, -5]
+];
+
 function bolehBerdiri(x, z) {
-  const diPulau = x >= -15.5 && x <= 15.5 && z >= -9.5 && z <= 9.5;
-  const diDermaga = x >= 12 && x <= 29.5 && z >= 1.7 && z <= 7.3;
-  return diPulau || diDermaga;
+  const diPulau = x >= -28.5 && x <= 28.5 && z >= -16.5 && z <= 16.5;
+  const diDermaga = x >= 26 && x <= 47.5 && z >= 3.4 && z <= 8.6;
+  if (!diPulau && !diDermaga) return false;
+  const diRumah = x >= -23.4 && x <= -14.6 && z >= -11.4 && z <= -4.2;
+  if (diRumah) return false;
+  return !POHON.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.05);
 }
 
 function tinggiTanah(x, z) {
-  const diDermaga = x > 16.5 && z >= 1.7 && z <= 7.3;
+  const diDermaga = x > 30.5 && z >= 3.4 && z <= 8.6;
   return diDermaga ? tinggiDermaga : tinggiPulau;
 }
 
