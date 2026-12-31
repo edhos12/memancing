@@ -351,3 +351,7 @@ body {
   .menu-atas button, .pil-koin { padding:7px 10px; font-size:13px; border-width:2px; }
   #panel-sistem { padding:14px; max-height:82vh; }
 }
+.menu-atas { flex-wrap: wrap; justify-content: flex-end; max-width: min(92vw, 760px); }
+@media (max-width: 640px), (max-height: 500px) {
+  .menu-atas button, .pil-koin { padding: 6px 8px; font-size: 12px; }
+}
