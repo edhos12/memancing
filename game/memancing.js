@@ -40,10 +40,18 @@ function buatJoran() {
   gagang.position.y = 0.35;
 
   const batang = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.035, 0.075, 3.6, 10),
+    new THREE.CylinderGeometry(0.055, 0.075, 1.9, 10),
     bahan(0x2f6f5e)
   );
-  batang.position.y = 2.45;
+  batang.position.y = 1.65;
+  const segmenUjung = new THREE.Group();
+  segmenUjung.position.y = 2.55;
+  const batangUjung = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.025, 0.05, 1.85, 10),
+    bahan(0x3b8a72)
+  );
+  batangUjung.position.y = 0.92;
+  segmenUjung.add(batangUjung);
 
   const gulungan = new THREE.Mesh(
     new THREE.CylinderGeometry(0.24, 0.24, 0.16, 16),
@@ -54,12 +62,14 @@ function buatJoran() {
 
   const ujung = new THREE.Object3D();
   ujung.name = "UjungJoran";
-  ujung.position.y = 4.28;
+  ujung.position.y = 1.86;
 
-  joran.add(gagang, batang, gulungan, ujung);
+  segmenUjung.add(ujung);
+  joran.add(gagang, batang, gulungan, segmenUjung);
   joran.position.set(0, -1.45, 0.18);
   joran.rotation.x = 0.95;
   joran.userData.ujung = ujung;
+  joran.userData.segmenUjung = segmenUjung;
   return joran;
 }
 
@@ -164,7 +174,8 @@ function pilihIkan(bonusLangka = 1) {
 }
 
 export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombolAuto, meter, isiMeter, kartuIkan, tas }) {
-  const tanganKanan = karakter.userData.anggota.tanganKanan;
+  const { tanganKiri, tanganKanan, kakiKiri, kakiKanan } = karakter.userData.anggota;
+  const tubuh = karakter.userData.tubuh;
   const joran = buatJoran();
   tanganKanan.add(joran);
 
@@ -177,14 +188,46 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
   const tandaSeru = buatTandaSeru();
   scene.add(tandaSeru);
 
-  // Senar dibuat sebagai silinder tipis, bukan garis 1 piksel, supaya tetap
-  // terlihat di HP saat membentang di atas air/langit biru.
-  const senar = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.035, 0.035, 1, 8),
-    new THREE.MeshBasicMaterial({ color: 0x123047 })
-  );
+  // Senar 14 segmen silinder: terlihat di HP dan bisa melengkung seperti tali asli.
+  const senar = new THREE.Group();
+  const segmenSenar = [];
+  for (let i = 0; i < 14; i++) {
+    const segmen = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.032, 0.032, 1, 7),
+      new THREE.MeshBasicMaterial({ color: 0x123047 })
+    );
+    segmenSenar.push(segmen);
+    senar.add(segmen);
+  }
   senar.visible = false;
   scene.add(senar);
+
+  // Cipratan: cincin air + tetesan yang meledak keluar lalu jatuh.
+  const cipratan = new THREE.Group();
+  const cincinCipratan = new THREE.Mesh(
+    new THREE.TorusGeometry(0.7, 0.07, 8, 36),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+  );
+  cincinCipratan.rotation.x = Math.PI / 2;
+  cipratan.add(cincinCipratan);
+  const tetesan = [];
+  for (let i = 0; i < 14; i++) {
+    const tetes = new THREE.Mesh(
+      new THREE.SphereGeometry(0.09, 8, 6),
+      new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.95 })
+    );
+    tetes.userData.arah = new THREE.Vector3(Math.cos(i / 14 * Math.PI * 2), 0, Math.sin(i / 14 * Math.PI * 2));
+    tetesan.push(tetes);
+    cipratan.add(tetes);
+  }
+  cipratan.visible = false;
+  scene.add(cipratan);
+  let waktuCipratan = 99;
+  function mulaiCipratan(posisi) {
+    cipratan.position.set(posisi.x, -0.42, posisi.z);
+    cipratan.visible = true;
+    waktuCipratan = 0;
+  }
 
   let keadaan = "siap"; // siap, mengisi, terbang, menunggu, menyambar, menarik, dapat
   let tenaga = 0;
@@ -200,6 +243,8 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
   let jedaAuto = 0;
   let progresTarik = 0;
   let klikTerakhir = 0;
+  let poseTarik = 0;
+  let poseLepas = 0;
 
   function ubahTombol(teks, kelas = "") {
     tombolAksi.textContent = teks;
@@ -312,6 +357,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       return;
     }
 
+    mulaiCipratan(titikTujuan);
     keadaan = "menunggu";
     waktuKeadaan = 0;
     waktuSambar = (1.8 + Math.random() * 3.2) * (tas?.joranAktif().kecepatan || 1);
@@ -346,6 +392,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       const kekuatan = ikanTerpilih?.rarity === "Legendary" ? 0.09
         : ikanTerpilih?.rarity === "Epic" ? 0.11
         : ikanTerpilih?.rarity === "Rare" ? 0.14 : 0.17;
+      poseTarik = 1;
       progresTarik = Math.min(1, progresTarik + kekuatan * (tas?.joranAktif().tarik || 1));
       ayunanJoran = Math.max(ayunanJoran, 0.65);
       isiMeter.style.width = `${Math.round(progresTarik * 100)}%`;
@@ -354,6 +401,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
   }
 
   function ikanLepas() {
+    poseLepas = 1;
     keadaan = "siap";
     pelampung.visible = false;
     ikanVisual.visible = false;
@@ -374,6 +422,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
     tandaSeru.visible = false;
     meter.classList.remove("tampil");
     ubahTombol(autoAktif ? "🤖 Auto…" : "🎣 Lempar Lagi", autoAktif ? "menunggu" : "");
+    mulaiCipratan(ikanVisual.position);
     const nilai = tas ? tas.catatIkan(ikanTerpilih, ikanTerpilih.beratHasil) : 0;
     status.textContent = `Dapat ${ikanTerpilih.namaTampil}! Masuk Bag, nilai ${nilai} koin.`;
     kartuIkan.innerHTML =
@@ -419,14 +468,25 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
   function perbaruiSenar(tujuan) {
     const ujung = new THREE.Vector3();
     joran.userData.ujung.getWorldPosition(ujung);
-    const arah = tujuan.clone().sub(ujung);
-    const panjang = Math.max(0.001, arah.length());
-    senar.position.copy(ujung).addScaledVector(arah, 0.5);
-    senar.scale.set(1, panjang, 1);
-    senar.quaternion.setFromUnitVectors(
-      new THREE.Vector3(0, 1, 0),
-      arah.normalize()
-    );
+    const tengah = ujung.clone().lerp(tujuan, 0.5);
+    // Terbang: tali melengkung ke atas. Menunggu: kendur turun. Menarik: tegang lurus.
+    if (keadaan === "terbang") tengah.y += 1.5;
+    else if (keadaan === "menunggu" || keadaan === "menyambar") tengah.y -= 0.85;
+    else if (keadaan === "menarik") tengah.y += 0.25;
+    const titik = [];
+    for (let i = 0; i <= segmenSenar.length; i++) {
+      const t = i / segmenSenar.length;
+      const a = ujung.clone().lerp(tengah, t);
+      const b = tengah.clone().lerp(tujuan, t);
+      titik.push(a.lerp(b, t));
+    }
+    segmenSenar.forEach((segmen, i) => {
+      const arah = titik[i + 1].clone().sub(titik[i]);
+      const panjang = Math.max(0.001, arah.length());
+      segmen.position.copy(titik[i]).addScaledVector(arah, 0.5);
+      segmen.scale.set(1, panjang, 1);
+      segmen.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), arah.normalize());
+    });
   }
 
   function update(delta, waktu) {
@@ -444,14 +504,72 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       }
     }
 
-    if (ayunanJoran > 0) {
-      ayunanJoran = Math.max(0, ayunanJoran - delta * 2.4);
-      const ayun = Math.sin(ayunanJoran * Math.PI);
-      tanganKanan.rotation.x = -ayun * 1.15;
-      joran.rotation.x = 0.95 + ayun * 0.55;
-    } else if (keadaan !== "siap") {
-      tanganKanan.rotation.x += (-0.55 - tanganKanan.rotation.x) * Math.min(1, delta * 8);
-      joran.rotation.x += (0.95 - joran.rotation.x) * Math.min(1, delta * 8);
+    // Pose meniru orang memancing: ancang-ancang, lempar, tunggu, sambar, tarik, rayakan.
+    ayunanJoran = Math.max(0, ayunanJoran - delta * 2.2);
+    poseTarik = Math.max(0, poseTarik - delta * 3.2);
+    poseLepas = Math.max(0, poseLepas - delta * 1.8);
+    let target = null;
+    if (keadaan === "mengisi") {
+      target = { tubuhX: -0.12 - tenaga * 0.22, tubuhY: -0.35 * tenaga, tubuhTurun: tenaga * 0.16,
+        tanganKanan: 0.55 + tenaga * 0.5, tanganKiri: 0.35 + tenaga * 0.35, joran: 0.55 - tenaga * 0.3, lengkung: -0.2 - tenaga * 0.35 };
+    } else if (keadaan === "terbang") {
+      const ayun = Math.sin(Math.min(1, waktuKeadaan / 0.45) * Math.PI);
+      target = { tubuhX: 0.34 * ayun, tubuhY: 0.28 * ayun, tubuhTurun: 0.05,
+        tanganKanan: -1.85 * ayun - 0.35, tanganKiri: -1.25 * ayun - 0.25, joran: 0.95 + ayun * 0.75, lengkung: ayun * 0.55 };
+    } else if (keadaan === "menunggu") {
+      const goyang = Math.sin(waktu * 1.7) * 0.045;
+      target = { tubuhX: 0.06 + goyang, tubuhY: 0, tubuhTurun: 0,
+        tanganKanan: -0.78 + goyang, tanganKiri: -0.55, joran: 0.95 + goyang, lengkung: 0.08 + goyang };
+    } else if (keadaan === "menyambar") {
+      target = { tubuhX: -0.2, tubuhY: 0, tubuhTurun: 0.1,
+        tanganKanan: -0.35, tanganKiri: -0.3, joran: 1.28, lengkung: 0.6 };
+    } else if (keadaan === "menarik") {
+      const tarik = Math.sin(poseTarik * Math.PI);
+      const goyang = Math.sin(waktu * 7) * 0.05;
+      target = { tubuhX: -0.08 - tarik * 0.24 + goyang, tubuhY: goyang, tubuhTurun: 0.12,
+        tanganKanan: -0.95 + tarik * 0.65, tanganKiri: -0.8 + tarik * 0.5,
+        joran: 1.05 - tarik * 0.4, lengkung: 0.45 + tarik * 0.35 };
+    } else if (keadaan === "dapat") {
+      const lompat = Math.abs(Math.sin(waktu * 5.5)) * 0.16;
+      target = { tubuhX: -0.06, tubuhY: 0, tubuhTurun: -lompat,
+        tanganKanan: -2.75, tanganKiri: -2.45, joran: 0.35, lengkung: -0.15 };
+    } else if (poseLepas > 0) {
+      const kaget = Math.sin(poseLepas * Math.PI);
+      target = { tubuhX: 0.22 * kaget, tubuhY: 0, tubuhTurun: 0.06 * kaget,
+        tanganKanan: -0.25, tanganKiri: -0.2, joran: 0.8, lengkung: 0 };
+    }
+    if (target) {
+      const k = Math.min(1, delta * 11);
+      tubuh.rotation.x += (target.tubuhX - tubuh.rotation.x) * k;
+      tubuh.rotation.y += (target.tubuhY - tubuh.rotation.y) * k;
+      tubuh.position.y += ((1.25 - target.tubuhTurun) - tubuh.position.y) * k;
+      tanganKanan.rotation.x += (target.tanganKanan - tanganKanan.rotation.x) * k;
+      tanganKiri.rotation.x += (target.tanganKiri - tanganKiri.rotation.x) * k;
+      joran.rotation.x += (target.joran - joran.rotation.x) * k;
+      joran.userData.segmenUjung.rotation.x += (target.lengkung - joran.userData.segmenUjung.rotation.x) * k;
+      // Kuda-kuda: satu kaki di depan, satu di belakang menahan tarikan.
+      kakiKiri.rotation.x += (-0.3 - kakiKiri.rotation.x) * k;
+      kakiKanan.rotation.x += (0.34 - kakiKanan.rotation.x) * k;
+    } else {
+      const k = Math.min(1, delta * 8);
+      tubuh.rotation.x += (0 - tubuh.rotation.x) * k;
+      tubuh.rotation.y += (0 - tubuh.rotation.y) * k;
+      tubuh.position.y += (1.25 - tubuh.position.y) * k;
+      joran.rotation.x += (0.95 - joran.rotation.x) * k;
+      joran.userData.segmenUjung.rotation.x += (0 - joran.userData.segmenUjung.rotation.x) * k;
+    }
+
+    if (waktuCipratan < 0.75) {
+      waktuCipratan += delta;
+      const t = Math.min(1, waktuCipratan / 0.75);
+      cincinCipratan.scale.setScalar(0.6 + t * 2.4);
+      cincinCipratan.material.opacity = 0.85 * (1 - t);
+      for (const tetes of tetesan) {
+        tetes.position.copy(tetes.userData.arah).multiplyScalar(0.35 + t * 1.15);
+        tetes.position.y = Math.sin(t * Math.PI) * 1.05;
+        tetes.material.opacity = 0.95 * (1 - t);
+      }
+      if (t >= 1) cipratan.visible = false;
     }
 
     if (keadaan === "mengisi") {
@@ -484,6 +602,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
         });
         keadaan = "menyambar";
         waktuKeadaan = 0;
+        mulaiCipratan(pelampung.position);
         tandaSeru.userData.aturWarna(ikanTerpilih.warnaTanda);
         tandaSeru.visible = true;
         ubahTombol("❗ Tarik!", "menyambar");
