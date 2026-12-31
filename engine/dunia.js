@@ -31,10 +31,10 @@ export function buatDunia(tempat) {
   matahari.position.set(18, 28, 14);
   matahari.castShadow = true;
   matahari.shadow.mapSize.set(2048, 2048);
-  matahari.shadow.camera.left = -28;
-  matahari.shadow.camera.right = 28;
-  matahari.shadow.camera.top = 28;
-  matahari.shadow.camera.bottom = -28;
+  matahari.shadow.camera.left = -38;
+  matahari.shadow.camera.right = 38;
+  matahari.shadow.camera.top = 38;
+  matahari.shadow.camera.bottom = -38;
   scene.add(matahari);
 
   const air = new THREE.Mesh(
@@ -46,26 +46,26 @@ export function buatDunia(tempat) {
   air.receiveShadow = true;
   scene.add(air);
 
-  const pasir = buatBalok({ ukuran: [30, 1, 20], posisi: [0, -0.5, 0], warna: 0xf2d492 });
-  const rumput = buatBalok({ ukuran: [26, 0.35, 16], posisi: [0, 0.18, 0], warna: 0x62b95d });
+  const pasir = buatBalok({ ukuran: [38, 1, 26], posisi: [0, -0.5, 0], warna: 0xf2d492 });
+  const rumput = buatBalok({ ukuran: [34, 0.35, 22], posisi: [0, 0.18, 0], warna: 0x62b95d });
   scene.add(pasir, rumput);
 
   // Dermaga sederhana di sisi kanan pulau.
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     scene.add(buatBalok({
-      ukuran: [2.2, 0.35, 5],
-      posisi: [10 + i * 2.25, 0.55, 3.5],
+      ukuran: [2.4, 0.35, 5.6],
+      posisi: [14 + i * 2.35, 0.55, 4.5],
       warna: i % 2 ? 0x9a6538 : 0xb47a45
     }));
   }
-  for (const x of [11, 17, 23]) {
-    for (const z of [1.4, 5.6]) {
+  for (const x of [15, 22, 29]) {
+    for (const z of [2.1, 6.9]) {
       scene.add(buatBalok({ ukuran: [0.45, 2.2, 0.45], posisi: [x, -0.35, z], warna: 0x6f4527 }));
     }
   }
 
   // Pohon kotak sederhana sebagai penanda dunia 3D.
-  for (const [x, z, skala] of [[-9, -4, 1], [-5, 4.5, 0.8], [5, -5, 0.9]]) {
+  for (const [x, z, skala] of [[-13, -6, 1], [-8, 6.5, 0.85], [6, -7.5, 0.95], [12, 8, 0.75], [-14, 3, 0.8]]) {
     const batang = buatBalok({ ukuran: [0.8, 3.2, 0.8], posisi: [x, 1.9, z], warna: 0x7a4a28 });
     const daun = buatBalok({ ukuran: [3.2 * skala, 2.6 * skala, 3.2 * skala], posisi: [x, 4.4 * skala, z], warna: 0x2f9e44 });
     scene.add(batang, daun);

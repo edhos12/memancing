@@ -25,7 +25,8 @@ const sistemMemancing = buatSistemMemancing({
   tombolAksi: document.querySelector("#tombol-aksi"),
   meter: document.querySelector("#meter-tenaga"),
   isiMeter: document.querySelector("#isi-meter"),
-  kartuIkan: document.querySelector("#kartu-ikan")
+  kartuIkan: document.querySelector("#kartu-ikan"),
+  tombolAuto: document.querySelector("#tombol-auto")
 });
 
 let waktuTerakhir = performance.now();
@@ -35,13 +36,13 @@ const tinggiPulau = 0.35;
 const tinggiDermaga = 0.73;
 
 function bolehBerdiri(x, z) {
-  const diPulau = x >= -11.5 && x <= 11.5 && z >= -6.5 && z <= 6.5;
-  const diDermaga = x >= 9 && x <= 22.5 && z >= 1.2 && z <= 5.8;
+  const diPulau = x >= -15.5 && x <= 15.5 && z >= -9.5 && z <= 9.5;
+  const diDermaga = x >= 12 && x <= 29.5 && z >= 1.7 && z <= 7.3;
   return diPulau || diDermaga;
 }
 
 function tinggiTanah(x, z) {
-  const diDermaga = x > 12.5 && z >= 1.2 && z <= 5.8;
+  const diDermaga = x > 16.5 && z >= 1.7 && z <= 7.3;
   return diDermaga ? tinggiDermaga : tinggiPulau;
 }
 
