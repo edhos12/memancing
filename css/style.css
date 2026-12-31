@@ -104,12 +104,73 @@ body {
   z-index: 5;
 }
 
-@media (max-width: 640px) {
+.panel {
+  pointer-events: none;
+}
+
+@media (max-width: 640px), (max-height: 500px) {
   .panel {
-    padding: 12px 14px;
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    width: min(238px, calc(100vw - 20px));
+    padding: 10px 12px;
+    border-width: 2px;
+    border-radius: 16px;
+  }
+
+  .panel h1 {
+    margin-bottom: 4px;
+    font-size: 24px;
   }
 
   .panel p {
-    font-size: 14px;
+    margin: 3px 0;
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+
+  .panel p:nth-of-type(1),
+  .panel p:nth-of-type(3) {
+    display: none;
+  }
+
+  #status {
+    margin-top: 7px;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+
+  #analog {
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: 112px;
+    height: 112px;
+  }
+
+  #analog-tongkat {
+    width: 50px;
+    height: 50px;
+  }
+
+  .petunjuk-kamera {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .panel {
+    width: min(220px, 42vw);
+  }
+
+  .panel p:nth-of-type(2) {
+    display: none;
+  }
+
+  #analog {
+    width: 104px;
+    height: 104px;
   }
 }
