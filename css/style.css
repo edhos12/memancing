@@ -292,3 +292,62 @@ body {
     font-size: 15px;
   }
 }
+.menu-atas {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 8;
+}
+.menu-atas button, .pil-koin {
+  border: 3px solid rgba(255,255,255,.95);
+  border-radius: 999px;
+  padding: 9px 13px;
+  color: #123047;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 8px 20px rgba(18,48,71,.22);
+  font: 800 15px system-ui, sans-serif;
+}
+.pil-koin { background: rgba(255,248,214,.96); }
+#panel-sistem {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(520px, calc(100vw - 28px));
+  max-height: min(78vh, 620px);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  border: 3px solid rgba(255,255,255,.95);
+  border-radius: 24px;
+  padding: 18px;
+  color: #123047;
+  background: rgba(255,255,255,.97);
+  box-shadow: 0 24px 60px rgba(18,48,71,.35);
+  z-index: 20;
+  font-family: system-ui, sans-serif;
+}
+#panel-sistem header { display:flex; justify-content:space-between; align-items:center; }
+#panel-sistem h2 { margin:0; font-size:26px; }
+#tutup-panel { border:0; border-radius:50%; width:38px; height:38px; font-size:24px; background:#e8f3f8; color:#123047; }
+.baris-sistem {
+  display:flex; justify-content:space-between; align-items:center; gap:14px;
+  padding:12px 0; border-bottom:1px solid #dcebf2;
+}
+.baris-sistem small { color:#527084; font-weight:650; }
+.tombol-sistem {
+  border:0; border-radius:999px; padding:10px 14px; white-space:nowrap;
+  color:#fff; background:linear-gradient(180deg,#38a8e8,#1776b8);
+  font:800 14px system-ui,sans-serif;
+}
+.tombol-sistem:disabled { background:#b9cbd4; }
+.tombol-sistem.utama { width:100%; margin-top:14px; padding:14px; font-size:16px; background:linear-gradient(180deg,#51c878,#21864a); }
+.panel-kosong { color:#527084; font-weight:650; }
+.bar-quest { display:block; width:min(260px,55vw); height:9px; margin-top:7px; border-radius:999px; background:#dcebf2; overflow:hidden; }
+.bar-quest span { display:block; height:100%; background:linear-gradient(90deg,#51c878,#ffd23f); }
+@media (max-width: 640px), (max-height: 500px) {
+  .menu-atas { top:max(10px, env(safe-area-inset-top)); right:max(10px, env(safe-area-inset-right)); gap:6px; }
+  .menu-atas button, .pil-koin { padding:7px 10px; font-size:13px; border-width:2px; }
+  #panel-sistem { padding:14px; max-height:82vh; }
+}
