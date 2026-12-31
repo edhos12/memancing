@@ -355,3 +355,24 @@ body {
 @media (max-width: 640px), (max-height: 500px) {
   .menu-atas button, .pil-koin { padding: 6px 8px; font-size: 12px; }
 }
+/* Perbaikan portrait: menu tidak lagi menimpa judul panel. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .menu-atas {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    max-width: none;
+    justify-content: flex-end;
+  }
+  .panel {
+    top: calc(max(8px, env(safe-area-inset-top)) + 82px);
+    width: min(248px, 64vw);
+    padding: 9px 11px;
+  }
+  .panel h1 { font-size: 21px; }
+  .panel p:nth-of-type(2) { display: none; }
+  #kartu-ikan { top: calc(max(8px, env(safe-area-inset-top)) + 86px); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .panel { top: calc(max(8px, env(safe-area-inset-top)) + 48px); }
+}
