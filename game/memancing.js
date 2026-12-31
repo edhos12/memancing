@@ -1,11 +1,11 @@
 import * as THREE from "three";
 
 const DAFTAR_IKAN = [
-  { nama: "Ikan Daun", rarity: "Common", warna: 0x69c24a, berat: [0.2, 1.2], peluang: 45 },
-  { nama: "Ikan Pasir", rarity: "Common", warna: 0xe8c96a, berat: [0.3, 1.8], peluang: 30 },
-  { nama: "Ikan Karang Biru", rarity: "Rare", warna: 0x2f9be8, berat: [0.8, 3.5], peluang: 15 },
-  { nama: "Ikan Senja", rarity: "Epic", warna: 0xff7a45, berat: [1.5, 6], peluang: 7 },
-  { nama: "Ikan Mahkota Emas", rarity: "Legendary", warna: 0xffc928, berat: [3, 12], peluang: 3 }
+  { nama: "Ikan Daun", warnaTanda: "#7ee787", rarity: "Common", warna: 0x69c24a, berat: [0.2, 1.2], peluang: 45 },
+  { nama: "Ikan Pasir", warnaTanda: "#ffe08a", rarity: "Common", warna: 0xe8c96a, berat: [0.3, 1.8], peluang: 30 },
+  { nama: "Ikan Karang Biru", warnaTanda: "#38b6ff", rarity: "Rare", warna: 0x2f9be8, berat: [0.8, 3.5], peluang: 15 },
+  { nama: "Ikan Senja", warnaTanda: "#c77dff", rarity: "Epic", warna: 0xff7a45, berat: [1.5, 6], peluang: 7 },
+  { nama: "Ikan Mahkota Emas", warnaTanda: "#ffd60a", rarity: "Legendary", warna: 0xffc928, berat: [3, 12], peluang: 3 }
 ];
 
 function bahan(warna) {
@@ -86,6 +86,36 @@ function buatIkan(warna) {
   return ikan;
 }
 
+function buatTandaSeru() {
+  const kanvas = document.createElement("canvas");
+  kanvas.width = 160;
+  kanvas.height = 160;
+  const konteks = kanvas.getContext("2d");
+  const tekstur = new THREE.CanvasTexture(kanvas);
+  const tanda = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: tekstur,
+    transparent: true,
+    depthTest: false
+  }));
+  tanda.scale.set(1.7, 1.7, 1);
+  tanda.visible = false;
+  tanda.renderOrder = 20;
+  tanda.userData.aturWarna = (warna) => {
+    konteks.clearRect(0, 0, 160, 160);
+    konteks.font = "900 132px Arial, sans-serif";
+    konteks.textAlign = "center";
+    konteks.textBaseline = "middle";
+    konteks.lineWidth = 18;
+    konteks.strokeStyle = "#ffffff";
+    konteks.strokeText("!", 80, 84);
+    konteks.fillStyle = warna;
+    konteks.fillText("!", 80, 84);
+    tekstur.needsUpdate = true;
+  };
+  tanda.userData.aturWarna("#ff3b30");
+  return tanda;
+}
+
 function pilihIkan() {
   const total = DAFTAR_IKAN.reduce((jumlah, ikan) => jumlah + ikan.peluang, 0);
   let acak = Math.random() * total;
@@ -99,7 +129,7 @@ function pilihIkan() {
   return { ...DAFTAR_IKAN[0], beratHasil: 0.5 };
 }
 
-export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter, isiMeter, kartuIkan }) {
+export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombolAuto, meter, isiMeter, kartuIkan }) {
   const tanganKanan = karakter.userData.anggota.tanganKanan;
   const joran = buatJoran();
   tanganKanan.add(joran);
@@ -109,6 +139,9 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter
 
   const ikanVisual = buatIkan(0x69c24a);
   scene.add(ikanVisual);
+
+  const tandaSeru = buatTandaSeru();
+  scene.add(tandaSeru);
 
   const geometriSenar = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(),
@@ -131,6 +164,10 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter
   const titikTujuan = new THREE.Vector3();
   const titikIkanAwal = new THREE.Vector3();
   let ayunanJoran = 0;
+  let autoAktif = false;
+  let jedaAuto = 0;
+  let progresTarik = 0;
+  let klikTerakhir = 0;
 
   function ubahTombol(teks, kelas = "") {
     tombolAksi.textContent = teks;
@@ -139,6 +176,48 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter
 
   function sembunyikanKartu() {
     kartuIkan.classList.remove("tampil");
+  }
+
+  function jadwalkanAuto(detik = 0.7) {
+    if (autoAktif) jedaAuto = detik;
+  }
+
+  function arahAirTerdekat() {
+    const { x, z } = karakter.position;
+    if (x > 16.5 && z >= 1.7 && z <= 7.3) return Math.PI / 2; // ujung dermaga: ke kanan
+    const jarak = [
+      { arah: Math.PI / 2, sisa: 17 - x },
+      { arah: -Math.PI / 2, sisa: x + 17 },
+      { arah: 0, sisa: 11 - z },
+      { arah: Math.PI, sisa: z + 11 }
+    ];
+    jarak.sort((a, b) => a.sisa - b.sisa);
+    return jarak[0].arah;
+  }
+
+  function lemparOtomatis() {
+    if (!autoAktif || keadaan !== "siap") return;
+    sembunyikanKartu();
+    karakter.rotation.y = arahAirTerdekat();
+    keadaan = "mengisi";
+    tenaga = 0.72;
+    ubahTombol("🤖 Auto…", "menunggu");
+    status.textContent = "Auto memancing: melempar kail…";
+    lepasLemparan();
+  }
+
+  function aturAuto(aktif) {
+    autoAktif = aktif;
+    tombolAuto.textContent = aktif ? "AUTO ON" : "AUTO OFF";
+    tombolAuto.classList.toggle("aktif", aktif);
+    tombolAuto.setAttribute("aria-pressed", String(aktif));
+    if (aktif) {
+      status.textContent = "Auto memancing aktif.";
+      jadwalkanAuto(0.35);
+    } else {
+      jedaAuto = 0;
+      status.textContent = "Auto memancing mati.";
+    }
   }
 
   function mulaiIsi() {
@@ -183,8 +262,8 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter
   }
 
   function diAir(x, z) {
-    const diPulau = x >= -15 && x <= 15 && z >= -10 && z <= 10;
-    const diDermaga = x >= 8.8 && x <= 24 && z >= 0.8 && z <= 6.2;
+    const diPulau = x >= -19 && x <= 19 && z >= -13 && z <= 13;
+    const diDermaga = x >= 12 && x <= 31 && z >= 1.4 && z <= 7.6;
     return !diPulau && !diDermaga;
   }
 
@@ -193,8 +272,11 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter
       keadaan = "siap";
       pelampung.visible = false;
       senar.visible = false;
-      ubahTombol("🎣 Lempar");
-      status.textContent = "Kail jatuh di darat. Hadapkan karakter ke air lalu coba lagi.";
+      ubahTombol(autoAktif ? "🤖 Auto…" : "🎣 Lempar", autoAktif ? "menunggu" : "");
+      status.textContent = autoAktif
+        ? "Auto: kail di darat, mencoba arah air lagi…"
+        : "Kail jatuh di darat. Hadapkan karakter ke air lalu coba lagi.";
+      jadwalkanAuto(0.8);
       return;
     }
 
@@ -209,34 +291,71 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter
     if (keadaan !== "menyambar") return;
     keadaan = "menarik";
     waktuKeadaan = 0;
+    progresTarik = 0.28;
     ayunanJoran = 1;
+    tandaSeru.visible = false;
     titikIkanAwal.copy(pelampung.position);
     ikanVisual.visible = true;
     ikanVisual.position.copy(titikIkanAwal);
     pelampung.visible = false;
-    ubahTombol("🐟 Menarik!", "menarik");
-    status.textContent = "Kena! Menarik ikan…";
+    meter.classList.add("tampil");
+    isiMeter.style.width = `${Math.round(progresTarik * 100)}%`;
+    ubahTombol("👆 Klik!", "menarik");
+    status.textContent = "Kena! Klik di mana pun berkali-kali untuk menarik ikan!";
+  }
+
+  function klikTarik() {
+    const sekarang = performance.now();
+    if (sekarang - klikTerakhir < 70) return;
+    klikTerakhir = sekarang;
+    if (keadaan === "menyambar") {
+      tarikIkan();
+    } else if (keadaan === "menarik") {
+      const kekuatan = ikanTerpilih?.rarity === "Legendary" ? 0.09
+        : ikanTerpilih?.rarity === "Epic" ? 0.11
+        : ikanTerpilih?.rarity === "Rare" ? 0.14 : 0.17;
+      progresTarik = Math.min(1, progresTarik + kekuatan);
+      ayunanJoran = Math.max(ayunanJoran, 0.65);
+      isiMeter.style.width = `${Math.round(progresTarik * 100)}%`;
+    }
   }
 
   function ikanLepas() {
     keadaan = "siap";
     pelampung.visible = false;
+    ikanVisual.visible = false;
     senar.visible = false;
-    ubahTombol("🎣 Lempar");
-    status.textContent = "Ikan lepas! Tekan Tarik saat tombol berubah jadi “Tarik!”.";
+    tandaSeru.visible = false;
+    meter.classList.remove("tampil");
+    ubahTombol(autoAktif ? "🤖 Auto…" : "🎣 Lempar", autoAktif ? "menunggu" : "");
+    status.textContent = autoAktif
+      ? "Auto: ikan lepas, melempar lagi…"
+      : "Ikan lepas! Saat tanda ! muncul, klik di mana pun lalu klik berkali-kali.";
+    jadwalkanAuto(0.8);
   }
 
   function ikanDidapat() {
     keadaan = "dapat";
     waktuKeadaan = 0;
     senar.visible = false;
-    ubahTombol("🎣 Lempar Lagi");
+    tandaSeru.visible = false;
+    meter.classList.remove("tampil");
+    ubahTombol(autoAktif ? "🤖 Auto…" : "🎣 Lempar Lagi", autoAktif ? "menunggu" : "");
     status.textContent = `Dapat ${ikanTerpilih.nama}!`;
     kartuIkan.innerHTML =
       `<strong>🐟 ${ikanTerpilih.nama}</strong>` +
       `<span>${ikanTerpilih.rarity} • ${ikanTerpilih.beratHasil.toFixed(2)} kg</span>`;
     kartuIkan.classList.add("tampil");
   }
+
+  tombolAuto.addEventListener("click", (event) => {
+    event.preventDefault();
+    aturAuto(!autoAktif);
+  });
+
+  window.addEventListener("pointerdown", () => {
+    if (keadaan === "menyambar" || keadaan === "menarik") klikTarik();
+  }, true);
 
   tombolAksi.addEventListener("pointerdown", (event) => {
     event.preventDefault();
@@ -250,9 +369,10 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter
   tombolAksi.addEventListener("pointercancel", lepasLemparan);
 
   window.addEventListener("keydown", (event) => {
-    if ((event.code === "Space" || event.code === "KeyF") && !event.repeat) {
+    if (event.code === "Space" || event.code === "KeyF") {
       event.preventDefault();
-      mulaiIsi();
+      if (keadaan === "menyambar" || keadaan === "menarik") klikTarik();
+      else if (!event.repeat) mulaiIsi();
     }
   });
   window.addEventListener("keyup", (event) => {
@@ -273,6 +393,18 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter
 
   function update(delta, waktu) {
     waktuKeadaan += delta;
+
+    if (autoAktif) {
+      if (keadaan === "siap" && jedaAuto > 0) {
+        jedaAuto -= delta;
+        if (jedaAuto <= 0) lemparOtomatis();
+      } else if (keadaan === "menyambar" && waktuKeadaan > 0.35) {
+        klikTarik();
+      } else if (keadaan === "menarik" && waktuKeadaan > 0.25) {
+        klikTarik();
+        waktuKeadaan = 0;
+      }
+    }
 
     if (ayunanJoran > 0) {
       ayunanJoran = Math.max(0, ayunanJoran - delta * 2.4);
@@ -314,30 +446,41 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter
         });
         keadaan = "menyambar";
         waktuKeadaan = 0;
+        tandaSeru.userData.aturWarna(ikanTerpilih.warnaTanda);
+        tandaSeru.visible = true;
         ubahTombol("❗ Tarik!", "menyambar");
-        status.textContent = "Ikan menyambar! Cepat tekan Tarik!";
+        status.textContent = "Ikan menyambar! Klik di mana pun sekarang!";
       }
     } else if (keadaan === "menyambar") {
       pelampung.position.y = -0.62 + Math.sin(waktu * 18) * 0.08;
+      tandaSeru.position.copy(pelampung.position).add(new THREE.Vector3(0, 1.55 + Math.abs(Math.sin(waktu * 7)) * 0.35, 0));
+      const skalaTanda = 1.55 + Math.sin(waktu * 10) * 0.18;
+      tandaSeru.scale.set(skalaTanda, skalaTanda, 1);
       perbaruiSenar(pelampung.position);
-      if (waktuKeadaan > 2.4) ikanLepas();
+      if (waktuKeadaan > 3.2) ikanLepas();
     } else if (keadaan === "menarik") {
-      const t = Math.min(1, waktuKeadaan / 0.9);
+      progresTarik -= delta * 0.085;
+      isiMeter.style.width = `${Math.max(0, Math.round(progresTarik * 100))}%`;
+      const t = Math.max(0, Math.min(1, progresTarik));
       const tujuan = karakter.position.clone().add(new THREE.Vector3(0, 2.5, 0));
       ikanVisual.position.lerpVectors(titikIkanAwal, tujuan, t);
       ikanVisual.position.y += Math.sin(t * Math.PI) * 2.2;
       ikanVisual.rotation.z = Math.sin(waktu * 16) * 0.45;
       ikanVisual.rotation.y = -karakter.rotation.y;
       perbaruiSenar(ikanVisual.position);
-      if (t >= 1) ikanDidapat();
+      if (progresTarik >= 1) ikanDidapat();
+      else if (progresTarik <= 0) ikanLepas();
     } else if (keadaan === "dapat") {
       ikanVisual.position.copy(karakter.position).add(new THREE.Vector3(0, 2.7 + Math.sin(waktu * 3) * 0.12, 0));
       ikanVisual.rotation.z = Math.sin(waktu * 8) * 0.25;
       if (waktuKeadaan > 3.2) {
         ikanVisual.visible = false;
         keadaan = "siap";
-        ubahTombol("🎣 Lempar");
-        status.textContent = "Tahan tombol Lempar untuk memancing lagi.";
+        ubahTombol(autoAktif ? "🤖 Auto…" : "🎣 Lempar", autoAktif ? "menunggu" : "");
+        status.textContent = autoAktif
+          ? "Auto: ikan didapat, melempar lagi…"
+          : "Tahan tombol Lempar untuk memancing lagi.";
+        jadwalkanAuto(0.7);
       }
     }
   }
