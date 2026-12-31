@@ -105,8 +105,8 @@ function buatTandaSeru() {
     konteks.font = "900 132px Arial, sans-serif";
     konteks.textAlign = "center";
     konteks.textBaseline = "middle";
-    konteks.lineWidth = 18;
-    konteks.strokeStyle = "#ffffff";
+    konteks.lineWidth = 22;
+    konteks.strokeStyle = "#123047";
     konteks.strokeText("!", 80, 84);
     konteks.fillStyle = warna;
     konteks.fillText("!", 80, 84);
@@ -454,8 +454,8 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       }
     } else if (keadaan === "menyambar") {
       pelampung.position.y = -0.62 + Math.sin(waktu * 18) * 0.08;
-      tandaSeru.position.copy(pelampung.position).add(new THREE.Vector3(0, 1.55 + Math.abs(Math.sin(waktu * 7)) * 0.35, 0));
-      const skalaTanda = 1.55 + Math.sin(waktu * 10) * 0.18;
+      tandaSeru.position.copy(karakter.position).add(new THREE.Vector3(0, 5.75 + Math.abs(Math.sin(waktu * 7)) * 0.4, 0));
+      const skalaTanda = 2.15 + Math.sin(waktu * 10) * 0.22;
       tandaSeru.scale.set(skalaTanda, skalaTanda, 1);
       perbaruiSenar(pelampung.position);
       if (waktuKeadaan > 3.2) ikanLepas();
