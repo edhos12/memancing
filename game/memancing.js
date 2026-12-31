@@ -143,13 +143,11 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
   const tandaSeru = buatTandaSeru();
   scene.add(tandaSeru);
 
-  const geometriSenar = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(),
-    new THREE.Vector3()
-  ]);
-  const senar = new THREE.Line(
-    geometriSenar,
-    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 })
+  // Senar dibuat sebagai silinder tipis, bukan garis 1 piksel, supaya tetap
+  // terlihat di HP saat membentang di atas air/langit biru.
+  const senar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.035, 1, 8),
+    new THREE.MeshBasicMaterial({ color: 0x123047 })
   );
   senar.visible = false;
   scene.add(senar);
@@ -386,10 +384,14 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
   function perbaruiSenar(tujuan) {
     const ujung = new THREE.Vector3();
     joran.userData.ujung.getWorldPosition(ujung);
-    const posisi = geometriSenar.attributes.position;
-    posisi.setXYZ(0, ujung.x, ujung.y, ujung.z);
-    posisi.setXYZ(1, tujuan.x, tujuan.y, tujuan.z);
-    posisi.needsUpdate = true;
+    const arah = tujuan.clone().sub(ujung);
+    const panjang = Math.max(0.001, arah.length());
+    senar.position.copy(ujung).addScaledVector(arah, 0.5);
+    senar.scale.set(1, panjang, 1);
+    senar.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      arah.normalize()
+    );
   }
 
   function update(delta, waktu) {
