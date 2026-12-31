@@ -317,6 +317,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       progresTarik = Math.min(1, progresTarik + kekuatan);
       ayunanJoran = Math.max(ayunanJoran, 0.65);
       isiMeter.style.width = `${Math.round(progresTarik * 100)}%`;
+      if (progresTarik >= 1) ikanDidapat();
     }
   }
 
@@ -398,7 +399,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       if (keadaan === "siap" && jedaAuto > 0) {
         jedaAuto -= delta;
         if (jedaAuto <= 0) lemparOtomatis();
-      } else if (keadaan === "menyambar" && waktuKeadaan > 0.35) {
+      } else if (keadaan === "menyambar" && waktuKeadaan > 0.75) {
         klikTarik();
       } else if (keadaan === "menarik" && waktuKeadaan > 0.25) {
         klikTarik();
@@ -468,7 +469,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       ikanVisual.rotation.z = Math.sin(waktu * 16) * 0.45;
       ikanVisual.rotation.y = -karakter.rotation.y;
       perbaruiSenar(ikanVisual.position);
-      if (progresTarik >= 1) ikanDidapat();
+      if (progresTarik >= 0.995) ikanDidapat();
       else if (progresTarik <= 0) ikanLepas();
     } else if (keadaan === "dapat") {
       ikanVisual.position.copy(karakter.position).add(new THREE.Vector3(0, 2.7 + Math.sin(waktu * 3) * 0.12, 0));
