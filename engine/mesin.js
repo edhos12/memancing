@@ -3,6 +3,7 @@ import { buatKarakter } from "./karakter.js";
 import { buatPembacaTombol } from "./tombol.js";
 import { buatKameraRoblox } from "./kamera.js";
 import { buatAnalog } from "./analog.js";
+import { buatSistemMemancing } from "../game/memancing.js";
 
 const tempat = document.querySelector("#game");
 const status = document.querySelector("#status");
@@ -17,6 +18,15 @@ const analog = buatAnalog(
 const { tanganKiri, tanganKanan, kakiKiri, kakiKanan } = karakter.userData.anggota;
 
 scene.add(karakter);
+const sistemMemancing = buatSistemMemancing({
+  scene,
+  karakter,
+  status,
+  tombolAksi: document.querySelector("#tombol-aksi"),
+  meter: document.querySelector("#meter-tenaga"),
+  isiMeter: document.querySelector("#isi-meter"),
+  kartuIkan: document.querySelector("#kartu-ikan")
+});
 
 let waktuTerakhir = performance.now();
 let faseLangkah = 0;
@@ -63,7 +73,7 @@ function putaran(waktuSekarang) {
   masukanY += nilaiAnalog.y;
 
   const kekuatanMasukan = Math.min(1, Math.hypot(masukanX, masukanY));
-  const sedangJalan = kekuatanMasukan > 0.01;
+  const sedangJalan = !sistemMemancing.sedangMemancing() && kekuatanMasukan > 0.01;
   const tanah = tinggiTanah(karakter.position.x, karakter.position.z);
 
   if (sedangJalan) {
@@ -110,6 +120,7 @@ function putaran(waktuSekarang) {
     karakter.position.y += (tanah - karakter.position.y) * kembali;
   }
 
+  sistemMemancing.update(delta, waktuSekarang / 1000);
   kamera.ikuti(karakter, delta);
   renderer.render(scene, camera);
   requestAnimationFrame(putaran);
