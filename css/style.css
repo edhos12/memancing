@@ -1,0 +1,67 @@
+* { box-sizing: border-box; }
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #79c7e3;
+}
+
+#stage,
+#game {
+  width: 100dvw;
+  height: 100dvh;
+}
+
+#game canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.panel {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  width: min(340px, calc(100vw - 32px));
+  padding: 16px 18px;
+  color: #123047;
+  background: rgba(255, 255, 255, 0.88);
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  box-shadow: 0 14px 36px rgba(18, 48, 71, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.panel h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 6vw, 42px);
+  line-height: 1;
+}
+
+.panel p {
+  margin: 6px 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+#status {
+  margin-top: 12px;
+  padding: 10px 12px;
+  font-weight: 700;
+  background: #dff4ff;
+  border-radius: 12px;
+}
+
+@media (max-width: 640px) {
+  .panel {
+    padding: 12px 14px;
+  }
+
+  .panel p {
+    font-size: 14px;
+  }
+}
