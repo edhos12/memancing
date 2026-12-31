@@ -21,12 +21,15 @@
       <p>Wadah mesin pertama sudah hidup.</p>
       <p>Di HP pakai <strong>analog kiri</strong> untuk berjalan. Geser layar untuk memutar kamera seperti Roblox.</p>
       <p>Di komputer tetap bisa pakai <strong>W A S D</strong> dan geser mouse untuk kamera.</p>
-      <p id="status">Karakter menunggu analog atau W A S D.</p>
+      <p id="status">Hadapkan karakter ke air, lalu tahan tombol Lempar.</p>
     </section>
     <div id="analog" aria-label="Analog jalan">
       <div id="analog-tongkat"></div>
     </div>
     <div class="petunjuk-kamera">Geser layar untuk kamera</div>
+    <div id="meter-tenaga" aria-hidden="true"><div id="isi-meter"></div></div>
+    <button id="tombol-aksi" class="tombol-aksi" type="button">🎣 Lempar</button>
+    <div id="kartu-ikan" aria-live="polite"></div>
   </main>
   <script type="module" src="engine/mesin.js"></script>
 </body>
