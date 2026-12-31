@@ -59,14 +59,29 @@ export function buatKarakter() {
     warna: 0x273f8f
   });
 
+  // Lengan baju dan sepatu mengikuti ayunan tangan/kaki.
+  for (const tangan of [tanganKiri, tanganKanan]) {
+    tangan.add(bagian({ nama: "LenganBaju", ukuran: [0.62, 0.55, 0.62], posisi: [0, -0.28, 0], warna: 0x2477d8 }));
+  }
+  for (const kaki of [kakiKiri, kakiKanan]) {
+    kaki.add(bagian({ nama: "Sepatu", ukuran: [0.68, 0.28, 0.95], posisi: [0, -1.18, 0.14], warna: 0xffffff }));
+  }
+
   karakter.add(
     bagian({ nama: "Badan", ukuran: [1.5, 1.8, 0.8], posisi: [0, 2.15, 0], warna: 0x2477d8 }),
+    bagian({ nama: "Rompi", ukuran: [1.56, 0.55, 0.86], posisi: [0, 2.55, 0], warna: 0xff8c42 }),
     bagian({ nama: "Kepala", ukuran: [1.15, 1.15, 1.05], posisi: [0, 3.65, 0], warna: 0xf2c48d }),
+    bagian({ nama: "MataKiri", ukuran: [0.13, 0.2, 0.05], posisi: [-0.27, 3.78, 0.55], warna: 0x14202b }),
+    bagian({ nama: "MataKanan", ukuran: [0.13, 0.2, 0.05], posisi: [0.27, 3.78, 0.55], warna: 0x14202b }),
+    bagian({ nama: "Senyum", ukuran: [0.42, 0.08, 0.05], posisi: [0, 3.42, 0.55], warna: 0x8a4b2a }),
+    bagian({ nama: "PipiKiri", ukuran: [0.2, 0.12, 0.04], posisi: [-0.45, 3.5, 0.55], warna: 0xffa8a8 }),
+    bagian({ nama: "PipiKanan", ukuran: [0.2, 0.12, 0.04], posisi: [0.45, 3.5, 0.55], warna: 0xffa8a8 }),
     tanganKiri,
     tanganKanan,
     kakiKiri,
     kakiKanan,
-    bagian({ nama: "Topi", ukuran: [1.35, 0.28, 1.25], posisi: [0, 4.32, 0], warna: 0xffcf3f })
+    bagian({ nama: "PinggiranTopi", ukuran: [1.55, 0.16, 1.45], posisi: [0, 4.28, 0], warna: 0xffcf3f }),
+    bagian({ nama: "Topi", ukuran: [1.05, 0.5, 0.95], posisi: [0, 4.55, 0], warna: 0xffb52e })
   );
 
   karakter.userData.anggota = { tanganKiri, tanganKanan, kakiKiri, kakiKanan };

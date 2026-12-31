@@ -8,7 +8,7 @@ import { buatSistemTas } from "../game/tas.js";
 
 const tempat = document.querySelector("#game");
 const status = document.querySelector("#status");
-const { scene, camera, renderer } = buatDunia(tempat);
+const { scene, camera, renderer, updateDunia } = buatDunia(tempat);
 const karakter = buatKarakter();
 const tombol = buatPembacaTombol();
 const kamera = buatKameraRoblox(camera, renderer.domElement);
@@ -127,12 +127,20 @@ function putaran(waktuSekarang) {
       `X = ${karakter.position.x.toFixed(1)}, Z = ${karakter.position.z.toFixed(1)}.`;
   } else {
     const kembali = Math.min(1, delta * 12);
-    for (const anggota of [tanganKiri, tanganKanan, kakiKiri, kakiKanan]) {
+    for (const anggota of [kakiKiri, kakiKanan]) {
       anggota.rotation.x += (0 - anggota.rotation.x) * kembali;
     }
-    karakter.position.y += (tanah - karakter.position.y) * kembali;
+    // Napas dan ayunan kecil supaya karakter tidak seperti patung.
+    const napas = Math.sin(waktuSekarang / 1000 * 2.1);
+    tanganKiri.rotation.x += ((napas * 0.09) - tanganKiri.rotation.x) * kembali;
+    if (!sistemMemancing.sedangMemancing()) {
+      tanganKanan.rotation.x += ((-napas * 0.09) - tanganKanan.rotation.x) * kembali;
+    }
+    karakter.scale.y = 1 + napas * 0.008;
+    karakter.position.y += ((tanah + Math.abs(napas) * 0.035) - karakter.position.y) * kembali;
   }
 
+  updateDunia(delta, waktuSekarang / 1000);
   sistemMemancing.update(delta, waktuSekarang / 1000);
   kamera.ikuti(karakter, delta);
   renderer.render(scene, camera);
