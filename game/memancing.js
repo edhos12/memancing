@@ -41,7 +41,7 @@ function buatJoran() {
 
   joran.add(gagang, batang, gulungan, ujung);
   joran.position.set(0, -1.45, 0.18);
-  joran.rotation.x = -0.72;
+  joran.rotation.x = 0.95;
   joran.userData.ujung = ujung;
   return joran;
 }
@@ -278,10 +278,10 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, meter
       ayunanJoran = Math.max(0, ayunanJoran - delta * 2.4);
       const ayun = Math.sin(ayunanJoran * Math.PI);
       tanganKanan.rotation.x = -ayun * 1.15;
-      joran.rotation.x = -0.72 - ayun * 0.55;
+      joran.rotation.x = 0.95 + ayun * 0.55;
     } else if (keadaan !== "siap") {
       tanganKanan.rotation.x += (-0.55 - tanganKanan.rotation.x) * Math.min(1, delta * 8);
-      joran.rotation.x += (-0.72 - joran.rotation.x) * Math.min(1, delta * 8);
+      joran.rotation.x += (0.95 - joran.rotation.x) * Math.min(1, delta * 8);
     }
 
     if (keadaan === "mengisi") {
