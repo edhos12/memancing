@@ -546,7 +546,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       const k = Math.min(1, delta * 11);
       tubuh.rotation.x += (target.tubuhX - tubuh.rotation.x) * k;
       tubuh.rotation.y += (target.tubuhY - tubuh.rotation.y) * k;
-      tubuh.position.y += ((1.25 - target.tubuhTurun) - tubuh.position.y) * k;
+      tubuh.position.y += ((1.05 - target.tubuhTurun) - tubuh.position.y) * k;
       tanganKanan.rotation.x += (target.tanganKanan - tanganKanan.rotation.x) * k;
       tanganKiri.rotation.x += (target.tanganKiri - tanganKiri.rotation.x) * k;
       tanganKanan.rotation.z += ((target.tanganKananZ || 0) - tanganKanan.rotation.z) * k;
@@ -561,7 +561,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       const k = Math.min(1, delta * 8);
       tubuh.rotation.x += (0 - tubuh.rotation.x) * k;
       tubuh.rotation.y += (0 - tubuh.rotation.y) * k;
-      tubuh.position.y += (1.25 - tubuh.position.y) * k;
+      tubuh.position.y += (1.05 - tubuh.position.y) * k;
       joran.rotation.x += (0.95 - joran.rotation.x) * k;
       joran.userData.segmenUjung.rotation.x += (0 - joran.userData.segmenUjung.rotation.x) * k;
     }
