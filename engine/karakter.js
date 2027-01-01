@@ -101,7 +101,7 @@ function buatLabelNama() {
     map: new THREE.CanvasTexture(kanvas), transparent: true, depthTest: false
   }));
   label.scale.set(2.6, 0.81, 1);
-  label.position.y = 3.35;
+  label.position.y = 4.55;
   label.renderOrder = 15;
   return label;
 }
