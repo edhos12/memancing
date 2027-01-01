@@ -1,7 +1,66 @@
 import * as THREE from "three";
 
-function buatBalok({ ukuran, posisi, warna, kasar = 0.85 }) {
-  const bahan = new THREE.MeshStandardMaterial({ color: warna, roughness: kasar });
+function teksturProsedural(jenis, ulangX = 4, ulangY = 4) {
+  const kanvas = document.createElement("canvas");
+  kanvas.width = kanvas.height = 256;
+  const k = kanvas.getContext("2d");
+  const acak = (benih) => { const x = Math.sin(benih * 127.1) * 43758.5453; return x - Math.floor(x); };
+  if (jenis === "kayu") {
+    k.fillStyle = "#a9743f"; k.fillRect(0, 0, 256, 256);
+    for (let papan = 0; papan < 4; papan++) {
+      k.fillStyle = papan % 2 ? "#b57f47" : "#9c6836";
+      k.fillRect(0, papan * 64, 256, 64);
+      k.fillStyle = "rgba(70,40,15,.75)"; k.fillRect(0, papan * 64, 256, 4);
+      for (let i = 0; i < 26; i++) {
+        k.strokeStyle = `rgba(90,55,20,${0.16 + acak(papan * 40 + i) * 0.25})`;
+        k.lineWidth = 1 + acak(i + papan) * 2;
+        k.beginPath();
+        const y = papan * 64 + 8 + acak(i * 3 + papan) * 50;
+        k.moveTo(0, y); k.bezierCurveTo(80, y + 4, 170, y - 4, 256, y + 2); k.stroke();
+      }
+    }
+  } else if (jenis === "rumput") {
+    k.fillStyle = "#57ad4e"; k.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2600; i++) {
+      const x = acak(i) * 256, y = acak(i + 5000) * 256;
+      k.fillStyle = ["#6cc45e", "#479a40", "#82d46f", "#3f8f3c"][i % 4];
+      k.fillRect(x, y, 2, 5 + acak(i + 9) * 6);
+    }
+  } else if (jenis === "pasir") {
+    k.fillStyle = "#f0d48e"; k.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2200; i++) {
+      k.fillStyle = ["#e6c47c", "#f7e2a8", "#dcb96f"][i % 3];
+      k.beginPath(); k.arc(acak(i) * 256, acak(i + 7000) * 256, 1 + acak(i + 3) * 2.2, 0, 7); k.fill();
+    }
+  } else if (jenis === "genteng") {
+    k.fillStyle = "#b84a39"; k.fillRect(0, 0, 256, 256);
+    for (let baris = 0; baris < 6; baris++) for (let kolom = 0; kolom < 6; kolom++) {
+      k.fillStyle = (baris + kolom) % 2 ? "#c85543" : "#a83f30";
+      k.beginPath(); k.arc(kolom * 43 + 21, baris * 43 + 38, 22, Math.PI, 0); k.fill();
+      k.strokeStyle = "rgba(90,25,15,.6)"; k.stroke();
+    }
+  } else if (jenis === "air") {
+    k.fillStyle = "#1aa3cf"; k.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 90; i++) {
+      k.strokeStyle = `rgba(255,255,255,${0.1 + acak(i) * 0.28})`;
+      k.lineWidth = 1.5 + acak(i + 2) * 2.5;
+      k.beginPath();
+      const x = acak(i + 11) * 256, y = acak(i + 9000) * 256, p = 18 + acak(i + 5) * 42;
+      k.moveTo(x, y); k.quadraticCurveTo(x + p / 2, y - 5, x + p, y); k.stroke();
+    }
+  }
+  const tekstur = new THREE.CanvasTexture(kanvas);
+  tekstur.wrapS = tekstur.wrapT = THREE.RepeatWrapping;
+  tekstur.repeat.set(ulangX, ulangY);
+  tekstur.colorSpace = THREE.SRGBColorSpace;
+  tekstur.anisotropy = 8;
+  return tekstur;
+}
+
+function buatBalok({ ukuran, posisi, warna, kasar = 0.85, tekstur = null }) {
+  const bahan = new THREE.MeshStandardMaterial({
+    color: tekstur ? 0xffffff : warna, roughness: kasar, map: tekstur
+  });
   const balok = new THREE.Mesh(new THREE.BoxGeometry(...ukuran), bahan);
   balok.position.set(...posisi);
   balok.castShadow = true;
@@ -24,8 +83,16 @@ function buatBola({ jari, posisi, warna, skala = [1, 1, 1], tembus = 1 }) {
 export function buatDunia(tempat) {
   const bendaHidup = { awan: [], tajuk: [], asap: [], gelombang: [], burung: [], kupu: [] };
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x7fd4f7);
-  scene.fog = new THREE.Fog(0x8fd8f2, 70, 170);
+  scene.fog = new THREE.Fog(0xa8ddf2, 75, 190);
+  const langit = new THREE.Mesh(
+    new THREE.SphereGeometry(240, 24, 14),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+      fragmentShader: "varying vec3 vP; void main(){ float h = clamp(normalize(vP).y * 0.5 + 0.5, 0.0, 1.0); vec3 c = mix(vec3(0.86,0.95,1.0), vec3(0.25,0.62,0.95), pow(h, 0.75)); gl_FragColor = vec4(c, 1.0); }"
+    })
+  );
+  scene.add(langit);
 
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 300);
   camera.position.set(0, 13, 24);
@@ -35,12 +102,14 @@ export function buatDunia(tempat) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
   tempat.appendChild(renderer.domElement);
 
-  const cahayaLangit = new THREE.HemisphereLight(0xffffff, 0x4f8f5a, 2.2);
+  const cahayaLangit = new THREE.HemisphereLight(0xcfeaff, 0x5a9a63, 1.55);
   scene.add(cahayaLangit);
 
-  const matahari = new THREE.DirectionalLight(0xffffff, 3.2);
+  const matahari = new THREE.DirectionalLight(0xfff1d6, 3.4);
   matahari.position.set(30, 42, 22);
   matahari.castShadow = true;
   matahari.shadow.mapSize.set(2048, 2048);
@@ -48,6 +117,8 @@ export function buatDunia(tempat) {
   matahari.shadow.camera.right = 62;
   matahari.shadow.camera.top = 62;
   matahari.shadow.camera.bottom = -62;
+  matahari.shadow.bias = -0.0004;
+  matahari.shadow.normalBias = 0.6;
   scene.add(matahari);
 
   const matahariVisual = buatBola({ jari: 4, posisi: [-42, 34, -55], warna: 0xffe066 });
@@ -66,17 +137,21 @@ export function buatDunia(tempat) {
     scene.add(awan);
   }
 
+  const teksturAir = teksturProsedural("air", 26, 26);
   const air = new THREE.Mesh(
     new THREE.PlaneGeometry(280, 280),
-    new THREE.MeshStandardMaterial({ color: 0x1597c9, roughness: 0.28, metalness: 0.05 })
+    new THREE.MeshStandardMaterial({
+      map: teksturAir, color: 0xbfefff, roughness: 0.14, metalness: 0.08,
+      transparent: true, opacity: 0.94
+    })
   );
   air.rotation.x = -Math.PI / 2;
   air.position.y = -0.65;
   air.receiveShadow = true;
   scene.add(air);
 
-  const pasir = buatBalok({ ukuran: [64, 1, 40], posisi: [0, -0.5, 0], warna: 0xf2d492 });
-  const rumput = buatBalok({ ukuran: [60, 0.35, 36], posisi: [0, 0.18, 0], warna: 0x62b95d });
+  const pasir = buatBalok({ ukuran: [64, 1, 40], posisi: [0, -0.5, 0], warna: 0xf2d492, tekstur: teksturProsedural("pasir", 14, 9) });
+  const rumput = buatBalok({ ukuran: [60, 0.35, 36], posisi: [0, 0.18, 0], warna: 0x62b95d, tekstur: teksturProsedural("rumput", 16, 10) });
   scene.add(pasir, rumput);
 
   for (let i = 0; i < 10; i++) {
@@ -119,7 +194,7 @@ export function buatDunia(tempat) {
     scene.add(buatBalok({
       ukuran: [2.6, 0.35, 6],
       posisi: [28 + i * 2.55, 0.55, 6],
-      warna: i % 2 ? 0x9a6538 : 0xb47a45
+      warna: i % 2 ? 0x9a6538 : 0xb47a45, tekstur: teksturProsedural("kayu", 1, 2)
     }));
   }
   for (const x of [30, 38, 46]) {
@@ -141,9 +216,9 @@ export function buatDunia(tempat) {
   const rumah = new THREE.Group();
   rumah.position.set(-19, 0.35, -8);
   const dinding = buatBalok({ ukuran: [8, 4.4, 6], posisi: [0, 2.2, 0], warna: 0xfff1cf });
-  const atapKiri = buatBalok({ ukuran: [5.4, 0.35, 7], posisi: [-2.15, 5.35, 0], warna: 0xb84a39 });
+  const atapKiri = buatBalok({ ukuran: [5.4, 0.35, 7], posisi: [-2.15, 5.35, 0], warna: 0xb84a39, tekstur: teksturProsedural("genteng", 3, 3) });
   atapKiri.rotation.z = 0.62;
-  const atapKanan = buatBalok({ ukuran: [5.4, 0.35, 7], posisi: [2.15, 5.35, 0], warna: 0xc85543 });
+  const atapKanan = buatBalok({ ukuran: [5.4, 0.35, 7], posisi: [2.15, 5.35, 0], warna: 0xc85543, tekstur: teksturProsedural("genteng", 3, 3) });
   atapKanan.rotation.z = -0.62;
   const pintu = buatBalok({ ukuran: [1.5, 2.8, 0.18], posisi: [0, 1.4, 3.08], warna: 0x7a4a28 });
   const jendelaKiri = buatBalok({ ukuran: [1.5, 1.4, 0.16], posisi: [-2.5, 2.7, 3.08], warna: 0x8fd8f2 });
@@ -221,6 +296,7 @@ export function buatDunia(tempat) {
 
   function updateDunia(delta, waktu) {
     air.position.y = -0.65 + Math.sin(waktu * 1.15) * 0.055;
+    teksturAir.offset.set(waktu * 0.008, waktu * 0.005);
     for (const awan of bendaHidup.awan) {
       awan.position.x += delta * 0.55;
       if (awan.position.x > 68) awan.position.x = -68;
