@@ -73,19 +73,26 @@ export function buatKarakter() {
   tubuh.add(
     bagian({ nama: "Badan", ukuran: [1.5, 1.8, 0.8], posisi: [0, 0.9, 0], warna: 0x2477d8 }),
     bagian({ nama: "Rompi", ukuran: [1.56, 0.55, 0.86], posisi: [0, 1.3, 0], warna: 0xff8c42 }),
-    bagian({ nama: "Kepala", ukuran: [1.15, 1.15, 1.05], posisi: [0, 2.4, 0], warna: 0xf2c48d }),
-    bagian({ nama: "MataKiri", ukuran: [0.13, 0.2, 0.05], posisi: [-0.27, 2.53, 0.55], warna: 0x14202b }),
-    bagian({ nama: "MataKanan", ukuran: [0.13, 0.2, 0.05], posisi: [0.27, 2.53, 0.55], warna: 0x14202b }),
-    bagian({ nama: "Senyum", ukuran: [0.42, 0.08, 0.05], posisi: [0, 2.17, 0.55], warna: 0x8a4b2a }),
-    bagian({ nama: "PipiKiri", ukuran: [0.2, 0.12, 0.04], posisi: [-0.45, 2.25, 0.55], warna: 0xffa8a8 }),
-    bagian({ nama: "PipiKanan", ukuran: [0.2, 0.12, 0.04], posisi: [0.45, 2.25, 0.55], warna: 0xffa8a8 }),
     tanganKiri,
-    tanganKanan,
-    bagian({ nama: "PinggiranTopi", ukuran: [1.55, 0.16, 1.45], posisi: [0, 3.03, 0], warna: 0xffcf3f }),
-    bagian({ nama: "Topi", ukuran: [1.05, 0.5, 0.95], posisi: [0, 3.3, 0], warna: 0xffb52e })
+    tanganKanan
   );
+  const kepala = new THREE.Group();
+  kepala.name = "KepalaGrup";
+  kepala.position.y = 1.85;
+  kepala.add(
+    bagian({ nama: "Kepala", ukuran: [1.15, 1.15, 1.05], posisi: [0, 0.55, 0], warna: 0xf2c48d }),
+    bagian({ nama: "MataKiri", ukuran: [0.13, 0.2, 0.05], posisi: [-0.27, 0.68, 0.55], warna: 0x14202b }),
+    bagian({ nama: "MataKanan", ukuran: [0.13, 0.2, 0.05], posisi: [0.27, 0.68, 0.55], warna: 0x14202b }),
+    bagian({ nama: "Senyum", ukuran: [0.42, 0.08, 0.05], posisi: [0, 0.32, 0.55], warna: 0x8a4b2a }),
+    bagian({ nama: "PipiKiri", ukuran: [0.2, 0.12, 0.04], posisi: [-0.45, 0.4, 0.55], warna: 0xffa8a8 }),
+    bagian({ nama: "PipiKanan", ukuran: [0.2, 0.12, 0.04], posisi: [0.45, 0.4, 0.55], warna: 0xffa8a8 }),
+    bagian({ nama: "PinggiranTopi", ukuran: [1.55, 0.16, 1.45], posisi: [0, 1.18, 0], warna: 0xffcf3f }),
+    bagian({ nama: "Topi", ukuran: [1.05, 0.5, 0.95], posisi: [0, 1.45, 0], warna: 0xffb52e })
+  );
+  tubuh.add(kepala);
   karakter.add(tubuh, kakiKiri, kakiKanan);
   karakter.userData.tubuh = tubuh;
+  karakter.userData.kepala = kepala;
 
   karakter.userData.anggota = { tanganKiri, tanganKanan, kakiKiri, kakiKanan };
   karakter.position.set(-6, 0.35, 1.5);
