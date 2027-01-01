@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { buatPedangVoid } from "../assets/rod/pedang-void.js";
+import { buatEfekJudgementSword } from "../assets/efek/judgement-sword.js";
 
 export const DAFTAR_IKAN = [
   { nama: "Ikan Daun", warnaTanda: "#7ee787", rarity: "Common", warna: 0x69c24a, berat: [0.2, 1.2], peluang: 24 },
@@ -176,8 +178,9 @@ function pilihIkan(bonusLangka = 1) {
 export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombolAuto, meter, isiMeter, kartuIkan, tas }) {
   const { tanganKiri, tanganKanan, kakiKiri, kakiKanan } = karakter.userData.anggota;
   const tubuh = karakter.userData.tubuh;
-  const joran = buatJoran();
+  const joran = buatPedangVoid();
   tanganKanan.add(joran);
+  const efekJudgement = buatEfekJudgementSword(scene);
 
   const pelampung = buatPelampung();
   scene.add(pelampung);
@@ -304,6 +307,7 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
     }
     if (keadaan !== "siap") return;
     sembunyikanKartu();
+    joran.userData.halo.visible = true;
     keadaan = "mengisi";
     tenaga = 0;
     arahTenaga = 1;
@@ -327,6 +331,9 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
     titikTujuan.copy(karakter.position).addScaledVector(arah, jarak);
     titikTujuan.y = -0.42;
 
+    // Efek rod: halo di ujung pedang + Judgement Sword di titik air tujuan.
+    joran.userData.halo.visible = true;
+    efekJudgement.mulai(titikTujuan);
     pelampung.position.copy(titikAwal);
     pelampung.visible = true;
     senar.visible = true;
@@ -490,6 +497,11 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
   }
 
   function update(delta, waktu) {
+    efekJudgement.update(delta);
+    if (joran.userData.halo.visible) {
+      joran.userData.halo.rotation.z += delta * 6;
+      if (keadaan !== "mengisi" && keadaan !== "terbang") joran.userData.halo.visible = false;
+    }
     waktuKeadaan += delta;
 
     if (autoAktif) {
