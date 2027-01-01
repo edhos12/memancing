@@ -36,6 +36,16 @@ const sistemMemancing = buatSistemMemancing({
 let waktuTerakhir = performance.now();
 let faseLangkah = 0;
 const kecepatan = 6;
+let lariCepat = false;
+let lompatY = 0;
+let kecepatanLompat = 0;
+document.querySelector("#tombol-lari")?.addEventListener("click", (e) => {
+  lariCepat = !lariCepat;
+  e.currentTarget.style.background = lariCepat ? "rgba(55,224,139,.55)" : "";
+});
+document.querySelector("#tombol-lompat")?.addEventListener("click", () => {
+  if (lompatY === 0) kecepatanLompat = 7.5;
+});
 const tinggiPulau = 0.35;
 const tinggiDermaga = 0.73;
 
@@ -100,7 +110,7 @@ function putaran(waktuSekarang) {
     const arahX = kanan.x * masukanX - depan.x * masukanY;
     const arahZ = kanan.z * masukanX - depan.z * masukanY;
 
-    const langkah = kecepatan * kekuatanMasukan * delta;
+    const langkah = kecepatan * (lariCepat ? 1.8 : 1) * kekuatanMasukan * delta;
     const langkahX = arahX * langkah;
     const langkahZ = arahZ * langkah;
 
@@ -152,8 +162,19 @@ function putaran(waktuSekarang) {
     karakter.position.y += ((tanah + Math.abs(napas) * 0.045) - karakter.position.y) * kembali;
   }
 
-  updateDunia(delta, waktuSekarang / 1000);
-  sistemMemancing.update(delta, waktuSekarang / 1000);
+  if (kecepatanLompat !== 0 || lompatY > 0) {
+    lompatY = Math.max(0, lompatY + kecepatanLompat * delta);
+    kecepatanLompat -= 22 * delta;
+    if (lompatY === 0) kecepatanLompat = 0;
+    karakter.position.y = tinggiTanah(karakter.position.x, karakter.position.z) + lompatY;
+  }
+  const waktuDetik = waktuSekarang / 1000;
+  (karakter.userData.bolaApi || []).forEach((bola, i) => {
+    const sudut = waktuDetik * 1.7 + (i / 5) * Math.PI * 2;
+    bola.position.set(Math.cos(sudut) * 1.55, 1.15 + Math.sin(waktuDetik * 2.6 + i * 1.3) * 0.75, Math.sin(sudut) * 1.55);
+  });
+  updateDunia(delta, waktuDetik);
+  sistemMemancing.update(delta, waktuDetik);
   kamera.ikuti(karakter, delta);
   renderer.render(scene, camera);
   requestAnimationFrame(putaran);
