@@ -376,3 +376,26 @@ body {
 @media (orientation: landscape) and (max-height: 500px) {
   .panel { top: calc(max(8px, env(safe-area-inset-top)) + 48px); }
 }
+
+/* Tahap 1 gaya Fish It: ikon atas, info kiri, hotbar bawah, tombol bulat kanan. */
+.ikon-atas{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5;pointer-events:none}
+.ikon-atas span{width:52px;height:52px;display:grid;place-items:center;font-size:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),rgba(90,120,150,.75));border:2px solid rgba(255,255,255,.7);box-shadow:0 6px 16px rgba(18,48,71,.3)}
+.info-kiri{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:118px;z-index:5;color:#fff;font-weight:800;text-shadow:0 2px 4px rgba(0,0,0,.55);pointer-events:none}
+.friend-luck{display:inline-block;padding:4px 10px;border:2px solid #ffd60a;border-radius:8px;background:rgba(40,30,0,.55);color:#ffd60a;font-size:14px}
+.koin-besar{margin-top:6px;font-size:24px;color:#ffd60a}
+.nama-pulau{font-size:18px}
+.hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:6px;z-index:6}
+.hotbar .slot{width:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:30px;color:#fff;background:rgba(20,24,32,.72);border:3px solid rgba(0,0,0,.85);border-radius:12px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);cursor:pointer}
+.hotbar .slot small{font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
+.hotbar .slot.aktif{border-color:#37e08b;box-shadow:0 0 0 2px rgba(55,224,139,.55),inset 0 0 0 2px rgba(255,255,255,.18)}
+.tombol-bulat{position:fixed;right:max(16px,env(safe-area-inset-right));width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,.65);background:rgba(30,30,30,.42);color:#fff;font:800 16px system-ui,sans-serif;z-index:6;touch-action:none}
+.tombol-lari{bottom:212px}
+.tombol-lompat{bottom:104px;font-size:34px}
+@media (max-width:760px){
+  .ikon-atas span{width:40px;height:40px;font-size:20px}
+  .hotbar .slot{width:52px;height:56px;font-size:22px}
+  .hotbar .slot small{font-size:9px}
+  .info-kiri{bottom:150px}
+  .tombol-bulat{width:72px;height:72px;font-size:13px}
+  .tombol-lari{bottom:238px}.tombol-lompat{bottom:156px}
+}
