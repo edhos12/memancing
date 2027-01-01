@@ -399,3 +399,18 @@ body {
   .tombol-bulat{width:72px;height:72px;font-size:13px}
   .tombol-lari{bottom:238px}.tombol-lompat{bottom:156px}
 }
+
+/* Rapikan tumpang tindih UI lama dengan gaya Fish It. */
+.panel{display:block;background:transparent;border:none;box-shadow:none;backdrop-filter:none;padding:0;width:min(320px,60vw)}
+.panel h1,.panel p:not(#status){display:none}
+#status{background:rgba(10,25,40,.62);color:#fff}
+.menu-atas{display:none}
+.petunjuk-kamera{display:none}
+.info-kiri{bottom:176px}
+.tombol-auto{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:104px!important;background:linear-gradient(180deg,#5eead4,#22c55e)!important;color:#fff!important;border-radius:14px!important;padding:14px 34px!important;font-size:20px!important}
+.tombol-aksi{right:max(118px,calc(env(safe-area-inset-right) + 108px));bottom:104px;border-radius:50%;width:104px;height:104px;min-width:104px;padding:8px;font-size:16px}
+@media (max-width:760px){
+  .info-kiri{bottom:196px}
+  .tombol-auto{bottom:82px!important;padding:10px 24px!important;font-size:16px!important}
+  .tombol-aksi{right:96px;bottom:150px;width:84px;height:84px;min-width:84px;font-size:13px}
+}
