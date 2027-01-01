@@ -7,7 +7,8 @@ export function buatPedangVoid() {
   pedang.name = "PedangVoid";
 
   const bahanGelap = new THREE.MeshStandardMaterial({ color: 0x241133, roughness: 0.45, metalness: 0.35 });
-  const bahanBilah = new THREE.MeshStandardMaterial({
+  const bahanBilah = new THREE.MeshPhysicalMaterial({
+    clearcoat: 1, clearcoatRoughness: 0.08,
     color: 0x3b1654, roughness: 0.3, metalness: 0.2,
     emissive: 0x5b21b6, emissiveIntensity: 0.55
   });
