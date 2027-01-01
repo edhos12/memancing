@@ -95,11 +95,11 @@ export function buatKarakter() {
 
   const tanganKiri = anggota({
     nama: "TanganKiri", ukuran: [0.52, 1.15, 0.52],
-    posisiSendi: [-1.08, 1.18, 0], berkas: berkasBaju, daerah: DAERAH.tanganKiri
+    posisiSendi: [1.08, 1.18, 0], berkas: berkasBaju, daerah: DAERAH.tanganKiri
   });
   const tanganKanan = anggota({
     nama: "TanganKanan", ukuran: [0.52, 1.15, 0.52],
-    posisiSendi: [1.08, 1.18, 0], berkas: berkasBaju, daerah: DAERAH.tanganKanan
+    posisiSendi: [-1.08, 1.18, 0], berkas: berkasBaju, daerah: DAERAH.tanganKanan
   });
   const kakiKiri = anggota({
     nama: "KakiKiri", ukuran: [0.6, 1.05, 0.6],

@@ -119,8 +119,8 @@ function putaran(waktuSekarang) {
     kakiKanan.rotation.x = -ayunan;
     tanganKiri.rotation.x = -ayunan * 0.8;
     tanganKanan.rotation.x = ayunan * 0.8;
-    tanganKiri.rotation.z *= 0.82;
-    tanganKanan.rotation.z *= 0.82;
+    tanganKiri.rotation.z *= -0.82;
+    tanganKanan.rotation.z *= -0.82;
     karakter.userData.tubuh.rotation.z *= 0.82;
     karakter.userData.kepala.rotation.z *= 0.82;
 
@@ -140,11 +140,11 @@ function putaran(waktuSekarang) {
     const napas = Math.sin(waktu * 2.1);
     const goyang = Math.sin(waktu * 1.55);
     tanganKiri.rotation.x += ((napas * 0.14) - tanganKiri.rotation.x) * kembali;
-    tanganKiri.rotation.z += ((-0.38 + goyang * 0.1) - tanganKiri.rotation.z) * kembali;
+    tanganKiri.rotation.z += ((0.38 - goyang * 0.1) - tanganKiri.rotation.z) * kembali;
     if (!sistemMemancing.sedangMemancing()) {
       tanganKanan.rotation.x += ((-napas * 0.14) - tanganKanan.rotation.x) * kembali;
-      tanganKanan.rotation.z += ((0.38 - goyang * 0.1) - tanganKanan.rotation.z) * kembali;
-      karakter.userData.tubuh.rotation.z = goyang * 0.045;
+      tanganKanan.rotation.z += ((-0.38 + goyang * 0.1) - tanganKanan.rotation.z) * kembali;
+      karakter.userData.tubuh.rotation.z = goyang * -0.045;
       karakter.userData.kepala.rotation.z = -goyang * 0.09;
       karakter.userData.kepala.rotation.y = Math.sin(waktu * 0.8) * 0.16;
     }
