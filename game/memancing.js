@@ -511,32 +511,36 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
     let target = null;
     if (keadaan === "mengisi") {
       target = { tubuhX: -0.12 - tenaga * 0.22, tubuhY: -0.35 * tenaga, tubuhTurun: tenaga * 0.16,
-        tanganKanan: 0.55 + tenaga * 0.5, tanganKiri: 0.35 + tenaga * 0.35, joran: 0.55 - tenaga * 0.3, lengkung: -0.2 - tenaga * 0.35 };
+        tanganKanan: 0.55 + tenaga * 0.5, tanganKiri: 0.35 + tenaga * 0.35, tanganKananZ: -0.15, tanganKiriZ: 0.15, tubuhZ: 0.05, joran: 0.55 - tenaga * 0.3, lengkung: -0.2 - tenaga * 0.35 };
     } else if (keadaan === "terbang") {
       const ayun = Math.sin(Math.min(1, waktuKeadaan / 0.45) * Math.PI);
       target = { tubuhX: 0.34 * ayun, tubuhY: 0.28 * ayun, tubuhTurun: 0.05,
-        tanganKanan: -1.85 * ayun - 0.35, tanganKiri: -1.25 * ayun - 0.25, joran: 0.95 + ayun * 0.75, lengkung: ayun * 0.55 };
+        tanganKanan: -1.85 * ayun - 0.35, tanganKiri: -1.25 * ayun - 0.25, tanganKananZ: -0.1, tanganKiriZ: 0.1, tubuhZ: -0.04 * ayun, joran: 0.95 + ayun * 0.75, lengkung: ayun * 0.55 };
     } else if (keadaan === "menunggu") {
       const goyang = Math.sin(waktu * 1.7) * 0.045;
-      target = { tubuhX: 0.06 + goyang, tubuhY: 0, tubuhTurun: 0,
-        tanganKanan: -0.78 + goyang, tanganKiri: -0.55, joran: 0.95 + goyang, lengkung: 0.08 + goyang };
+      // Menunggu seperti GIF kedua: dua tangan di depan memegang joran,
+      // badan bergoyang pelan memindahkan berat badan.
+      target = { tubuhX: 0.06 + goyang, tubuhY: goyang * 0.7, tubuhTurun: Math.abs(goyang) * 0.35, tubuhZ: goyang * 0.9,
+        tanganKanan: -0.78 + goyang, tanganKiri: -0.62 - goyang,
+        tanganKananZ: -0.28, tanganKiriZ: 0.28, joran: 0.95 + goyang, lengkung: 0.08 + goyang };
     } else if (keadaan === "menyambar") {
       target = { tubuhX: -0.2, tubuhY: 0, tubuhTurun: 0.1,
-        tanganKanan: -0.35, tanganKiri: -0.3, joran: 1.28, lengkung: 0.6 };
+        tanganKanan: -0.35, tanganKiri: -0.3, tanganKananZ: -0.2, tanganKiriZ: 0.2, tubuhZ: 0.06, joran: 1.28, lengkung: 0.6 };
     } else if (keadaan === "menarik") {
       const tarik = Math.sin(poseTarik * Math.PI);
       const goyang = Math.sin(waktu * 7) * 0.05;
       target = { tubuhX: -0.08 - tarik * 0.24 + goyang, tubuhY: goyang, tubuhTurun: 0.12,
         tanganKanan: -0.95 + tarik * 0.65, tanganKiri: -0.8 + tarik * 0.5,
+        tanganKananZ: -0.25, tanganKiriZ: 0.25, tubuhZ: goyang * 1.4,
         joran: 1.05 - tarik * 0.4, lengkung: 0.45 + tarik * 0.35 };
     } else if (keadaan === "dapat") {
       const lompat = Math.abs(Math.sin(waktu * 5.5)) * 0.16;
       target = { tubuhX: -0.06, tubuhY: 0, tubuhTurun: -lompat,
-        tanganKanan: -2.75, tanganKiri: -2.45, joran: 0.35, lengkung: -0.15 };
+        tanganKanan: -2.75, tanganKiri: -2.45, tanganKananZ: 0.45, tanganKiriZ: -0.45, tubuhZ: 0, joran: 0.35, lengkung: -0.15 };
     } else if (poseLepas > 0) {
       const kaget = Math.sin(poseLepas * Math.PI);
       target = { tubuhX: 0.22 * kaget, tubuhY: 0, tubuhTurun: 0.06 * kaget,
-        tanganKanan: -0.25, tanganKiri: -0.2, joran: 0.8, lengkung: 0 };
+        tanganKanan: -0.25, tanganKiri: -0.2, tanganKananZ: 0.3, tanganKiriZ: -0.3, tubuhZ: 0.08 * kaget, joran: 0.8, lengkung: 0 };
     }
     if (target) {
       const k = Math.min(1, delta * 11);
@@ -545,6 +549,9 @@ export function buatSistemMemancing({ scene, karakter, status, tombolAksi, tombo
       tubuh.position.y += ((1.25 - target.tubuhTurun) - tubuh.position.y) * k;
       tanganKanan.rotation.x += (target.tanganKanan - tanganKanan.rotation.x) * k;
       tanganKiri.rotation.x += (target.tanganKiri - tanganKiri.rotation.x) * k;
+      tanganKanan.rotation.z += ((target.tanganKananZ || 0) - tanganKanan.rotation.z) * k;
+      tanganKiri.rotation.z += ((target.tanganKiriZ || 0) - tanganKiri.rotation.z) * k;
+      tubuh.rotation.z += ((target.tubuhZ || 0) - tubuh.rotation.z) * k;
       joran.rotation.x += (target.joran - joran.rotation.x) * k;
       joran.userData.segmenUjung.rotation.x += (target.lengkung - joran.userData.segmenUjung.rotation.x) * k;
       // Kuda-kuda: satu kaki di depan, satu di belakang menahan tarikan.
