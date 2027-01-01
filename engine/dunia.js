@@ -1,4 +1,8 @@
 import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 function teksturProsedural(jenis, ulangX = 4, ulangY = 4) {
   const kanvas = document.createElement("canvas");
@@ -140,7 +144,8 @@ export function buatDunia(tempat) {
   const teksturAir = teksturProsedural("air", 26, 26);
   const air = new THREE.Mesh(
     new THREE.PlaneGeometry(280, 280),
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshPhysicalMaterial({
+      clearcoat: 1, clearcoatRoughness: 0.12,
       map: teksturAir, color: 0xbfefff, roughness: 0.14, metalness: 0.08,
       transparent: true, opacity: 0.94
     })
@@ -201,6 +206,67 @@ export function buatDunia(tempat) {
     for (const z of [3.4, 8.6]) {
       scene.add(buatBalok({ ukuran: [0.45, 2.2, 0.45], posisi: [x, -0.35, z], warna: 0x6f4527 }));
     }
+  }
+
+  // Instancing: ribuan rumput, bunga, batu digambar murah dalam 3 panggilan.
+  const dummy = new THREE.Object3D();
+  const acakPos = (i, geser) => {
+    const x = -29 + ((i * 37 + geser) % 59) + Math.sin(i * 12.9) * 0.7;
+    const z = -17 + ((i * 23 + geser * 2) % 35) + Math.cos(i * 7.7) * 0.7;
+    return [x, z];
+  };
+  const rumputInst = new THREE.InstancedMesh(
+    new THREE.ConeGeometry(0.16, 0.55, 5),
+    new THREE.MeshStandardMaterial({ color: 0x3f9e46, roughness: 0.9 }), 900);
+  for (let i = 0; i < 900; i++) {
+    const [x, z] = acakPos(i, 3);
+    dummy.position.set(x, 0.62, z);
+    dummy.rotation.set(Math.sin(i) * 0.18, i, Math.cos(i) * 0.18);
+    const sk = 0.7 + (i % 5) * 0.16;
+    dummy.scale.set(sk, sk, sk);
+    dummy.updateMatrix();
+    rumputInst.setMatrixAt(i, dummy.matrix);
+  }
+  scene.add(rumputInst);
+  const bungaInst = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.14, 8, 6),
+    new THREE.MeshStandardMaterial({ roughness: 0.6 }), 260);
+  const warnaInst = [0xff6b9d, 0xffd93d, 0xc77dff, 0xff8c42, 0xffffff].map(c => new THREE.Color(c));
+  for (let i = 0; i < 260; i++) {
+    const [x, z] = acakPos(i, 17);
+    dummy.position.set(x, 0.78, z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 0.75, 1);
+    dummy.updateMatrix();
+    bungaInst.setMatrixAt(i, dummy.matrix);
+    bungaInst.setColorAt(i, warnaInst[i % warnaInst.length]);
+  }
+  scene.add(bungaInst);
+  const batuInst = new THREE.InstancedMesh(
+    new THREE.DodecahedronGeometry(0.3),
+    new THREE.MeshStandardMaterial({ color: 0x9aa5ad, roughness: 0.95 }), 140);
+  for (let i = 0; i < 140; i++) {
+    const [x, z] = acakPos(i, 31);
+    dummy.position.set(x, 0.5, z);
+    dummy.rotation.set(i, i * 0.7, 0);
+    const sk = 0.5 + (i % 4) * 0.3;
+    dummy.scale.set(sk, sk * 0.7, sk);
+    dummy.updateMatrix();
+    batuInst.setMatrixAt(i, dummy.matrix);
+  }
+  batuInst.castShadow = true;
+  scene.add(batuInst);
+
+  // Practical Lights: lampu dermaga yang terlihat ikut menerangi sekitarnya.
+  for (const x of [31, 39, 47]) {
+    scene.add(buatBalok({ ukuran: [0.22, 2.6, 0.22], posisi: [x, 1.9, 3.2], warna: 0x6f4527 }));
+    const bohlam = buatBola({ jari: 0.34, posisi: [x, 3.35, 3.2], warna: 0xffd98a });
+    bohlam.material = new THREE.MeshBasicMaterial({ color: 0xffe6a8 });
+    bohlam.castShadow = false;
+    scene.add(bohlam);
+    const cahayaLampu = new THREE.PointLight(0xffc978, 14, 13, 1.8);
+    cahayaLampu.position.set(x, 3.35, 3.2);
+    scene.add(cahayaLampu);
   }
 
   // Jalan batu dari rumah ke dermaga supaya pulau terasa bisa dijelajahi.
@@ -332,17 +398,24 @@ export function buatDunia(tempat) {
     });
   }
 
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(960, 540), 0.55, 0.7, 0.82);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
   function ubahUkuran() {
     const lebar = tempat.clientWidth || window.innerWidth;
     const tinggi = tempat.clientHeight || window.innerHeight;
     camera.aspect = lebar / tinggi;
     camera.updateProjectionMatrix();
     renderer.setSize(lebar, tinggi, false);
+    composer.setSize(lebar, tinggi);
   }
 
   window.addEventListener("resize", ubahUkuran);
   window.addEventListener("orientationchange", ubahUkuran);
   ubahUkuran();
 
-  return { scene, camera, renderer, updateDunia };
+  return { scene, camera, renderer, updateDunia, render: () => composer.render() };
 }

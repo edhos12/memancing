@@ -8,7 +8,7 @@ import { buatSistemTas } from "../game/tas.js";
 
 const tempat = document.querySelector("#game");
 const status = document.querySelector("#status");
-const { scene, camera, renderer, updateDunia } = buatDunia(tempat);
+const { scene, camera, renderer, updateDunia, render } = buatDunia(tempat);
 const karakter = buatKarakter();
 const tombol = buatPembacaTombol();
 const kamera = buatKameraRoblox(camera, renderer.domElement);
@@ -176,7 +176,7 @@ function putaran(waktuSekarang) {
   updateDunia(delta, waktuDetik);
   sistemMemancing.update(delta, waktuDetik);
   kamera.ikuti(karakter, delta);
-  renderer.render(scene, camera);
+  render();
   requestAnimationFrame(putaran);
 }
 
