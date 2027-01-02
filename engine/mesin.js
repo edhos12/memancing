@@ -51,12 +51,14 @@ const tinggiDermaga = 0.73;
 
 const POHON = [
   [-27, -13], [-27, 3], [-24, 13], [-12, -14], [-8, 12], [0, -14], [4, 13],
-  [11, -12], [16, 13], [22, -13], [25, 13], [-2, -7], [9, 8], [19, -5]
+  [11, -12], [16, 13], [22, -13], [25, 13], [-2, -7], [9, 8], [19, -5],
+  [-42, -20], [-38, 18], [-30, -24], [32, -22], [40, 16], [36, -8],
+  [-44, 2], [14, 24], [-16, 24]
 ];
 
 function bolehBerdiri(x, z) {
-  const diPulau = x >= -28.5 && x <= 28.5 && z >= -16.5 && z <= 16.5;
-  const diDermaga = x >= 26 && x <= 47.5 && z >= 3.4 && z <= 8.6;
+  const diPulau = x >= -47.5 && x <= 47.5 && z >= -27.5 && z <= 27.5;
+  const diDermaga = x >= 45 && x <= 81.5 && z >= 2.4 && z <= 9.6;
   if (!diPulau && !diDermaga) return false;
   const diRumah = x >= -23.4 && x <= -14.6 && z >= -11.4 && z <= -4.2;
   if (diRumah) return false;
@@ -64,7 +66,7 @@ function bolehBerdiri(x, z) {
 }
 
 function tinggiTanah(x, z) {
-  const diDermaga = x > 30.5 && z >= 3.4 && z <= 8.6;
+  const diDermaga = x > 48.5 && z >= 2.4 && z <= 9.6;
   return diDermaga ? tinggiDermaga : tinggiPulau;
 }
 

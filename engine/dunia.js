@@ -201,8 +201,8 @@ export function buatDunia(tempat) {
   air.receiveShadow = true;
   scene.add(air);
 
-  const pasir = buatBalok({ ukuran: [64, 1, 40], posisi: [0, -0.5, 0], warna: 0xf2d492, tekstur: teksturProsedural("pasir", 14, 9) });
-  const rumput = buatBalok({ ukuran: [60, 0.35, 36], posisi: [0, 0.18, 0], warna: 0x62b95d, tekstur: teksturProsedural("rumput", 16, 10) });
+  const pasir = buatBalok({ ukuran: [104, 1, 66], posisi: [0, -0.5, 0], warna: 0xf2d492, tekstur: teksturProsedural("pasir", 22, 14) });
+  const rumput = buatBalok({ ukuran: [98, 0.35, 58], posisi: [0, 0.18, 0], warna: 0x62b95d, tekstur: teksturProsedural("rumput", 26, 16) });
   scene.add(pasir, rumput);
 
   for (let i = 0; i < 10; i++) {
@@ -241,15 +241,15 @@ export function buatDunia(tempat) {
   }
 
   // Dermaga sederhana di sisi kanan pulau.
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 14; i++) {
     scene.add(buatBalok({
-      ukuran: [2.6, 0.35, 6],
-      posisi: [28 + i * 2.55, 0.55, 6],
+      ukuran: [2.6, 0.35, 8],
+      posisi: [47 + i * 2.55, 0.55, 6],
       warna: i % 2 ? 0x9a6538 : 0xb47a45, tekstur: teksturProsedural("kayu", 1, 2)
     }));
   }
-  for (const x of [30, 38, 46]) {
-    for (const z of [3.4, 8.6]) {
+  for (const x of [49, 59, 69, 79]) {
+    for (const z of [2.6, 9.4]) {
       scene.add(buatBalok({ ukuran: [0.45, 2.2, 0.45], posisi: [x, -0.35, z], warna: 0x6f4527 }));
     }
   }
@@ -257,8 +257,8 @@ export function buatDunia(tempat) {
   // Instancing: ribuan rumput, bunga, batu digambar murah dalam 3 panggilan.
   const dummy = new THREE.Object3D();
   const acakPos = (i, geser) => {
-    const x = -29 + ((i * 37 + geser) % 59) + Math.sin(i * 12.9) * 0.7;
-    const z = -17 + ((i * 23 + geser * 2) % 35) + Math.cos(i * 7.7) * 0.7;
+    const x = -47 + ((i * 37 + geser) % 95) + Math.sin(i * 12.9) * 0.7;
+    const z = -27 + ((i * 23 + geser * 2) % 55) + Math.cos(i * 7.7) * 0.7;
     return [x, z];
   };
   const rumputInst = new THREE.InstancedMesh(
@@ -304,14 +304,14 @@ export function buatDunia(tempat) {
   scene.add(batuInst);
 
   // Practical Lights: lampu dermaga yang terlihat ikut menerangi sekitarnya.
-  for (const x of [31, 39, 47]) {
-    scene.add(buatBalok({ ukuran: [0.22, 2.6, 0.22], posisi: [x, 1.9, 3.2], warna: 0x6f4527 }));
-    const bohlam = buatBola({ jari: 0.34, posisi: [x, 3.35, 3.2], warna: 0xffd98a });
+  for (const x of [51, 63, 75]) {
+    scene.add(buatBalok({ ukuran: [0.22, 2.6, 0.22], posisi: [x, 1.9, 2.8], warna: 0x6f4527 }));
+    const bohlam = buatBola({ jari: 0.34, posisi: [x, 3.35, 2.8], warna: 0xffd98a });
     bohlam.material = new THREE.MeshBasicMaterial({ color: 0xffe6a8 });
     bohlam.castShadow = false;
     scene.add(bohlam);
     const cahayaLampu = new THREE.PointLight(0xffc978, 14, 13, 1.8);
-    cahayaLampu.position.set(x, 3.35, 3.2);
+    cahayaLampu.position.set(x, 3.35, 2.8);
     scene.add(cahayaLampu);
   }
 
@@ -359,11 +359,44 @@ export function buatDunia(tempat) {
     scene.add(asap);
   }
 
+  // Teras toko di tanah lebih tinggi sisi utara, seperti susunan pulau utama.
+  const terasToko = buatBalok({ ukuran: [52, 2.2, 14], posisi: [2, 1.1, -21], warna: 0xd8cfb8, tekstur: teksturProsedural("batu", 10, 3) });
+  scene.add(terasToko);
+  for (let i = 0; i < 5; i++) {
+    scene.add(buatBalok({
+      ukuran: [7, 0.45, 1.6], posisi: [2, 0.35 + i * 0.45, -12.6 + i * 0.1],
+      warna: 0xcbbfa5, tekstur: teksturProsedural("batu", 2, 1)
+    }));
+  }
+  const warnaToko = [0xff8c42, 0x4dabf7, 0xff6b9d, 0x51cf66];
+  warnaToko.forEach((warna, i) => {
+    const x = -18 + i * 13;
+    const toko = new THREE.Group();
+    toko.position.set(x, 2.2, -22);
+    toko.add(buatBalok({ ukuran: [9, 6, 8], posisi: [0, 3, 0], warna, tekstur: teksturProsedural("dinding", 3, 2) }));
+    const atapToko = buatBalok({ ukuran: [10.4, 0.5, 9.4], posisi: [0, 6.4, 0], warna: 0xb84a39, tekstur: teksturProsedural("genteng", 4, 3) });
+    atapToko.rotation.z = 0.08;
+    toko.add(atapToko);
+    toko.add(buatBalok({ ukuran: [2.2, 3.6, 0.2], posisi: [0, 1.8, 4.05], warna: 0x7a4a28, tekstur: teksturProsedural("kayu", 1, 1) }));
+    toko.add(buatBalok({ ukuran: [6.4, 1.5, 0.18], posisi: [0, 5, 4.06], warna: 0xfff3bf }));
+    for (const jx of [-2.8, 2.8]) {
+      toko.add(buatBalok({ ukuran: [1.7, 1.7, 0.16], posisi: [jx, 3.2, 4.05], warna: 0xbfe9ff }));
+    }
+    scene.add(toko);
+  });
+  // Papan jual dan papan peringkat versi sendiri di pangkal dermaga.
+  for (const [x, z, warnaPapan] of [[44, 12, 0x51cf66], [44, -1, 0xffd43b]]) {
+    scene.add(buatBalok({ ukuran: [0.35, 3.4, 0.35], posisi: [x, 1.7, z], warna: 0x6f4527, tekstur: teksturProsedural("kulit", 1, 2) }));
+    scene.add(buatBalok({ ukuran: [4.6, 2.2, 0.25], posisi: [x, 3.9, z], warna: warnaPapan, tekstur: teksturProsedural("kayu", 2, 1) }));
+  }
+
   // Banyak pohon untuk menjelajah; posisi ini juga dipakai tabrakan di mesin.js.
   for (const [x, z, skala] of [
     [-27, -13, 1.1], [-27, 3, 0.95], [-24, 13, 1], [-12, -14, 0.9], [-8, 12, 1.05],
     [0, -14, 1], [4, 13, 0.9], [11, -12, 1.1], [16, 13, 0.95], [22, -13, 1],
-    [25, 13, 0.85], [-2, -7, 0.8], [9, 8, 0.75], [19, -5, 0.85]
+    [25, 13, 0.85], [-2, -7, 0.8], [9, 8, 0.75], [19, -5, 0.85],
+    [-42, -20, 1.15], [-38, 18, 1], [-30, -24, 0.95], [32, -22, 1.1],
+    [40, 16, 0.95], [36, -8, 0.9], [-44, 2, 0.9], [14, 24, 1], [-16, 24, 0.9]
   ]) {
     const batang = new THREE.Mesh(
       new THREE.CylinderGeometry(0.34, 0.56, 3.6, 10),
