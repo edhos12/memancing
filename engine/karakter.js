@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { buatTopi } from "../assets/aksesoris/topi.js";
 
-// Karakter chibi kotak: kepala kubus besar, badan/tangan/kaki balok pendek.
+// Karakter R6 ala Roblox: 6 bagian, proporsi stud Roblox diperkecil 0,75x
+// supaya tinggi total tetap sama di dunia kita. Torso 2x2x1, tangan dan kaki
+// 1x2x1, kepala 1,2 kubus (dalam stud), dikali 0,75.
 // Baju dan celana dilipat dari gambar template gaya Roblox (assets/baju,
 // assets/celana), jadi ganti skin cukup ganti file gambarnya.
 
@@ -113,50 +115,50 @@ export function buatKarakter() {
   const berkasCelana = "../assets/celana/celana-nelayan.png";
 
   const tanganKiri = anggota({
-    nama: "TanganKiri", ukuran: [0.52, 1.15, 0.52],
-    posisiSendi: [1.08, 1.18, 0], warna: 0xf7f7f2
+    nama: "TanganKiri", ukuran: [0.75, 1.5, 0.75],
+    posisiSendi: [1.13, 1.5, 0], berkas: berkasBaju, daerah: DAERAH.tanganKiri
   });
   const tanganKanan = anggota({
-    nama: "TanganKanan", ukuran: [0.52, 1.15, 0.52],
-    posisiSendi: [-1.08, 1.18, 0], warna: 0xf7f7f2
+    nama: "TanganKanan", ukuran: [0.75, 1.5, 0.75],
+    posisiSendi: [-1.13, 1.5, 0], berkas: berkasBaju, daerah: DAERAH.tanganKanan
   });
   const kakiKiri = anggota({
-    nama: "KakiKiri", ukuran: [0.6, 1.05, 0.6],
-    posisiSendi: [-0.42, 1.05, 0], warna: 0xbcd7ea
+    nama: "KakiKiri", ukuran: [0.75, 1.5, 0.75],
+    posisiSendi: [-0.38, 1.5, 0], berkas: berkasCelana, daerah: DAERAH.kakiKiri
   });
   const kakiKanan = anggota({
-    nama: "KakiKanan", ukuran: [0.6, 1.05, 0.6],
-    posisiSendi: [0.42, 1.05, 0], warna: 0xbcd7ea
+    nama: "KakiKanan", ukuran: [0.75, 1.5, 0.75],
+    posisiSendi: [0.38, 1.5, 0], berkas: berkasCelana, daerah: DAERAH.kakiKanan
   });
 
   const tubuh = new THREE.Group();
   tubuh.name = "Tubuh";
-  tubuh.position.y = 1.05;
+  tubuh.position.y = 1.5;
   tubuh.add(
-    bagian({ nama: "Badan", ukuran: [1.65, 1.35, 0.88], posisi: [0, 0.68, 0], warna: 0xf7f7f2 }),
+    balokTemplate({ nama: "Badan", ukuran: [1.5, 1.5, 0.75], posisi: [0, 0.75, 0], berkas: berkasBaju, daerah: DAERAH.torso }),
     tanganKiri,
     tanganKanan
   );
 
   const kepala = new THREE.Group();
   kepala.name = "KepalaGrup";
-  kepala.position.y = 1.38;
+  kepala.position.y = 1.5;
   kepala.add(
-    bagian({ nama: "Kepala", ukuran: [1.6, 1.45, 1.45], posisi: [0, 0.72, 0], warna: 0xf2c48d }),
-    bagian({ nama: "Rambut", ukuran: [1.66, 0.42, 1.51], posisi: [0, 1.32, -0.04], warna: 0x14161c }),
-    bagian({ nama: "RambutDepan", ukuran: [1.66, 0.3, 0.18], posisi: [0, 1.18, 0.72], warna: 0x14161c }),
-    bagian({ nama: "MataKiri", ukuran: [0.24, 0.34, 0.06], posisi: [-0.38, 0.78, 0.74], warna: 0x14202b }),
-    bagian({ nama: "MataKanan", ukuran: [0.24, 0.34, 0.06], posisi: [0.38, 0.78, 0.74], warna: 0x14202b }),
-    bagian({ nama: "KilauKiri", ukuran: [0.09, 0.12, 0.03], posisi: [-0.44, 0.88, 0.78], warna: 0xffffff }),
-    bagian({ nama: "KilauKanan", ukuran: [0.09, 0.12, 0.03], posisi: [0.32, 0.88, 0.78], warna: 0xffffff }),
-    bagian({ nama: "Senyum", ukuran: [0.4, 0.09, 0.05], posisi: [0, 0.42, 0.74], warna: 0x8a4b2a }),
-    bagian({ nama: "PipiKiri", ukuran: [0.3, 0.16, 0.04], posisi: [-0.62, 0.55, 0.74], warna: 0xffa8a8 }),
-    bagian({ nama: "PipiKanan", ukuran: [0.3, 0.16, 0.04], posisi: [0.62, 0.55, 0.74], warna: 0xffa8a8 }),
-    bagian({ nama: "KacamataKiri", ukuran: [0.52, 0.44, 0.05], posisi: [-0.38, 0.78, 0.76], warna: 0x10131a }),
-    bagian({ nama: "KacamataKanan", ukuran: [0.52, 0.44, 0.05], posisi: [0.38, 0.78, 0.76], warna: 0x10131a }),
-    bagian({ nama: "LensaKiri", ukuran: [0.4, 0.32, 0.03], posisi: [-0.38, 0.78, 0.79], warna: 0xdff4ff }),
-    bagian({ nama: "LensaKanan", ukuran: [0.4, 0.32, 0.03], posisi: [0.38, 0.78, 0.79], warna: 0xdff4ff }),
-    bagian({ nama: "JembatanKacamata", ukuran: [0.26, 0.07, 0.05], posisi: [0, 0.86, 0.77], warna: 0x10131a })
+    bagian({ nama: "Kepala", ukuran: [0.9, 0.9, 0.9], posisi: [0, 0.45, 0], warna: 0xf2c48d }),
+    bagian({ nama: "Rambut", ukuran: [0.96, 0.3, 0.96], posisi: [0, 0.82, -0.03], warna: 0x14161c }),
+    bagian({ nama: "RambutDepan", ukuran: [0.96, 0.22, 0.12], posisi: [0, 0.72, 0.44], warna: 0x14161c }),
+    bagian({ nama: "MataKiri", ukuran: [0.15, 0.22, 0.04], posisi: [-0.22, 0.48, 0.46], warna: 0x14202b }),
+    bagian({ nama: "MataKanan", ukuran: [0.15, 0.22, 0.04], posisi: [0.22, 0.48, 0.46], warna: 0x14202b }),
+    bagian({ nama: "KilauKiri", ukuran: [0.06, 0.08, 0.02], posisi: [-0.26, 0.55, 0.49], warna: 0xffffff }),
+    bagian({ nama: "KilauKanan", ukuran: [0.06, 0.08, 0.02], posisi: [0.18, 0.55, 0.49], warna: 0xffffff }),
+    bagian({ nama: "Senyum", ukuran: [0.26, 0.06, 0.03], posisi: [0, 0.24, 0.46], warna: 0x8a4b2a }),
+    bagian({ nama: "PipiKiri", ukuran: [0.18, 0.1, 0.03], posisi: [-0.36, 0.33, 0.46], warna: 0xffa8a8 }),
+    bagian({ nama: "PipiKanan", ukuran: [0.18, 0.1, 0.03], posisi: [0.36, 0.33, 0.46], warna: 0xffa8a8 }),
+    bagian({ nama: "KacamataKiri", ukuran: [0.34, 0.3, 0.04], posisi: [-0.22, 0.48, 0.47], warna: 0x10131a }),
+    bagian({ nama: "KacamataKanan", ukuran: [0.34, 0.3, 0.04], posisi: [0.22, 0.48, 0.47], warna: 0x10131a }),
+    bagian({ nama: "LensaKiri", ukuran: [0.26, 0.22, 0.02], posisi: [-0.22, 0.48, 0.5], warna: 0xdff4ff }),
+    bagian({ nama: "LensaKanan", ukuran: [0.26, 0.22, 0.02], posisi: [0.22, 0.48, 0.5], warna: 0xdff4ff }),
+    bagian({ nama: "JembatanKacamata", ukuran: [0.16, 0.05, 0.04], posisi: [0, 0.54, 0.48], warna: 0x10131a })
   );
   tubuh.add(kepala);
 
