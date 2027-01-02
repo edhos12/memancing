@@ -43,6 +43,52 @@ function teksturProsedural(jenis, ulangX = 4, ulangY = 4) {
       k.beginPath(); k.arc(kolom * 43 + 21, baris * 43 + 38, 22, Math.PI, 0); k.fill();
       k.strokeStyle = "rgba(90,25,15,.6)"; k.stroke();
     }
+  } else if (jenis === "kulit") {
+    k.fillStyle = "#7a5230"; k.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 70; i++) {
+      k.strokeStyle = `rgba(${40 + acak(i) * 40},${24 + acak(i + 2) * 26},10,${0.35 + acak(i + 4) * 0.4})`;
+      k.lineWidth = 2 + acak(i + 6) * 5;
+      k.beginPath();
+      const x = acak(i + 8) * 256;
+      k.moveTo(x, 0); k.bezierCurveTo(x + 14, 80, x - 14, 170, x + 6, 256); k.stroke();
+    }
+    for (let i = 0; i < 26; i++) {
+      k.fillStyle = "rgba(160,116,72,.5)";
+      k.beginPath(); k.ellipse(acak(i + 30) * 256, acak(i + 60) * 256, 5 + acak(i) * 9, 12 + acak(i + 3) * 18, 0.2, 0, 7); k.fill();
+    }
+  } else if (jenis === "daun") {
+    k.fillStyle = "#2f9e44"; k.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 420; i++) {
+      const x = acak(i) * 256, y = acak(i + 4000) * 256, a = acak(i + 7) * 6.28;
+      k.save(); k.translate(x, y); k.rotate(a);
+      k.fillStyle = ["#37b24d", "#57b85c", "#7ac74f", "#27853a", "#94d82d"][i % 5];
+      k.beginPath(); k.ellipse(0, 0, 5 + acak(i + 2) * 6, 11 + acak(i + 4) * 10, 0, 0, 7); k.fill();
+      k.strokeStyle = "rgba(20,80,30,.55)"; k.lineWidth = 1.4;
+      k.beginPath(); k.moveTo(0, -11); k.lineTo(0, 11); k.stroke();
+      k.restore();
+    }
+  } else if (jenis === "dinding") {
+    k.fillStyle = "#fff1cf"; k.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1500; i++) {
+      k.fillStyle = ["#f7e3b8", "#fff8e2", "#eed9ab"][i % 3];
+      k.fillRect(acak(i) * 256, acak(i + 8000) * 256, 3, 3);
+    }
+    k.strokeStyle = "rgba(190,160,110,.35)"; k.lineWidth = 2;
+    for (let y = 42; y < 256; y += 42) { k.beginPath(); k.moveTo(0, y); k.lineTo(256, y); k.stroke(); }
+  } else if (jenis === "batu") {
+    k.fillStyle = "#a8b0b8"; k.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 90; i++) {
+      k.fillStyle = ["#98a2ab", "#bcc4cc", "#8b959f", "#c9d1d8"][i % 4];
+      k.beginPath();
+      k.ellipse(acak(i) * 256, acak(i + 6000) * 256, 14 + acak(i + 2) * 34, 9 + acak(i + 4) * 20, acak(i + 6) * 3, 0, 7);
+      k.fill();
+    }
+    for (let i = 0; i < 40; i++) {
+      k.strokeStyle = "rgba(90,100,110,.4)"; k.lineWidth = 1.2;
+      k.beginPath();
+      const x = acak(i + 20) * 256, y = acak(i + 40) * 256;
+      k.moveTo(x, y); k.lineTo(x + 24 - acak(i) * 48, y + 18); k.stroke();
+    }
   } else if (jenis === "air") {
     k.fillStyle = "#1aa3cf"; k.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 90; i++) {
@@ -72,9 +118,9 @@ function buatBalok({ ukuran, posisi, warna, kasar = 0.85, tekstur = null }) {
   return balok;
 }
 
-function buatBola({ jari, posisi, warna, skala = [1, 1, 1], tembus = 1 }) {
+function buatBola({ jari, posisi, warna, skala = [1, 1, 1], tembus = 1, tekstur = null }) {
   const bahan = new THREE.MeshStandardMaterial({
-    color: warna, roughness: 0.8, transparent: tembus < 1, opacity: tembus
+    color: tekstur ? 0xffffff : warna, roughness: 0.8, transparent: tembus < 1, opacity: tembus, map: tekstur
   });
   const bola = new THREE.Mesh(new THREE.SphereGeometry(jari, 18, 14), bahan);
   bola.position.set(...posisi);
@@ -179,7 +225,7 @@ export function buatDunia(tempat) {
     if (x > -24 && x < -14 && z > -12 && z < -3) continue;
     if (i % 3 === 0) {
       scene.add(buatBola({ jari: 0.16, posisi: [x, 0.72, z], warna: warnaBunga[i % warnaBunga.length] }));
-      scene.add(buatBalok({ ukuran: [0.07, 0.45, 0.07], posisi: [x, 0.48, z], warna: 0x2f9e44 }));
+      scene.add(buatBalok({ ukuran: [0.07, 0.45, 0.07], posisi: [x, 0.48, z], warna: 0x2f9e44, tekstur: teksturProsedural("daun", 3, 2) }));
     } else if (i % 3 === 1) {
       scene.add(buatBola({ jari: 0.55, posisi: [x, 0.48, z], warna: i % 2 ? 0x57b85c : 0x7ac74f, skala: [1.3, 0.45, 1] }));
     } else {
@@ -244,7 +290,7 @@ export function buatDunia(tempat) {
   scene.add(bungaInst);
   const batuInst = new THREE.InstancedMesh(
     new THREE.DodecahedronGeometry(0.3),
-    new THREE.MeshStandardMaterial({ color: 0x9aa5ad, roughness: 0.95 }), 140);
+    new THREE.MeshStandardMaterial({ map: teksturProsedural("batu", 1, 1), roughness: 0.95 }), 140);
   for (let i = 0; i < 140; i++) {
     const [x, z] = acakPos(i, 31);
     dummy.position.set(x, 0.5, z);
@@ -274,23 +320,23 @@ export function buatDunia(tempat) {
     scene.add(buatBalok({
       ukuran: [1.7, 0.12, 2.1],
       posisi: [-14 + i * 2.6, 0.42, 2 + Math.sin(i * 0.55) * 1.6],
-      warna: i % 2 ? 0xd8cfb8 : 0xcbbfa5
+      warna: i % 2 ? 0xd8cfb8 : 0xcbbfa5, tekstur: teksturProsedural("batu", 1, 1)
     }));
   }
 
   // Rumah nelayan di sisi barat pulau.
   const rumah = new THREE.Group();
   rumah.position.set(-19, 0.35, -8);
-  const dinding = buatBalok({ ukuran: [8, 4.4, 6], posisi: [0, 2.2, 0], warna: 0xfff1cf });
+  const dinding = buatBalok({ ukuran: [8, 4.4, 6], posisi: [0, 2.2, 0], warna: 0xfff1cf, tekstur: teksturProsedural("dinding", 3, 2) });
   const atapKiri = buatBalok({ ukuran: [5.4, 0.35, 7], posisi: [-2.15, 5.35, 0], warna: 0xb84a39, tekstur: teksturProsedural("genteng", 3, 3) });
   atapKiri.rotation.z = 0.62;
   const atapKanan = buatBalok({ ukuran: [5.4, 0.35, 7], posisi: [2.15, 5.35, 0], warna: 0xc85543, tekstur: teksturProsedural("genteng", 3, 3) });
   atapKanan.rotation.z = -0.62;
-  const pintu = buatBalok({ ukuran: [1.5, 2.8, 0.18], posisi: [0, 1.4, 3.08], warna: 0x7a4a28 });
+  const pintu = buatBalok({ ukuran: [1.5, 2.8, 0.18], posisi: [0, 1.4, 3.08], warna: 0x7a4a28, tekstur: teksturProsedural("kayu", 1, 1) });
   const jendelaKiri = buatBalok({ ukuran: [1.5, 1.4, 0.16], posisi: [-2.5, 2.7, 3.08], warna: 0x8fd8f2 });
   const jendelaKanan = buatBalok({ ukuran: [1.5, 1.4, 0.16], posisi: [2.5, 2.7, 3.08], warna: 0x8fd8f2 });
-  const teras = buatBalok({ ukuran: [6.5, 0.3, 2.2], posisi: [0, 0.15, 4], warna: 0xb47a45 });
-  const cerobong = buatBalok({ ukuran: [0.9, 2.2, 0.9], posisi: [2.7, 6.1, -1.4], warna: 0x9b5a4a });
+  const teras = buatBalok({ ukuran: [6.5, 0.3, 2.2], posisi: [0, 0.15, 4], warna: 0xb47a45, tekstur: teksturProsedural("kayu", 3, 1) });
+  const cerobong = buatBalok({ ukuran: [0.9, 2.2, 0.9], posisi: [2.7, 6.1, -1.4], warna: 0x9b5a4a, tekstur: teksturProsedural("batu", 1, 2) });
   rumah.add(dinding, atapKiri, atapKanan, pintu, jendelaKiri, jendelaKanan, teras, cerobong);
   for (const x of [-2.5, 2.5]) {
     rumah.add(buatBalok({ ukuran: [1.8, 0.35, 0.35], posisi: [x, 1.85, 3.25], warna: 0x7a4a28 }));
@@ -320,19 +366,29 @@ export function buatDunia(tempat) {
     [25, 13, 0.85], [-2, -7, 0.8], [9, 8, 0.75], [19, -5, 0.85]
   ]) {
     const batang = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.34, 0.52, 3.6, 10),
-      new THREE.MeshStandardMaterial({ color: 0x7a4a28, roughness: 0.9 })
+      new THREE.CylinderGeometry(0.34, 0.56, 3.6, 10),
+      new THREE.MeshStandardMaterial({ map: teksturProsedural("kulit", 2, 3), roughness: 0.95 })
     );
     batang.position.set(x, 2, z);
     batang.castShadow = true;
+    for (const arah of [-1, 1]) {
+      const cabang = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.13, 0.22, 1.7, 7),
+        batang.material
+      );
+      cabang.position.set(x + arah * 0.55, 3.9, z);
+      cabang.rotation.z = arah * -0.75;
+      cabang.castShadow = true;
+      scene.add(cabang);
+    }
     const tajuk = new THREE.Group();
     tajuk.position.set(x, 4.7 * skala, z);
     tajuk.userData.fase = x * 0.35 + z;
     tajuk.add(
-      buatBola({ jari: 1.9 * skala, posisi: [0, 0, 0], warna: 0x2f9e44, skala: [1.15, 0.9, 1.15] }),
-      buatBola({ jari: 1.35 * skala, posisi: [-1.15 * skala, 0.55 * skala, 0.25], warna: 0x37b24d }),
-      buatBola({ jari: 1.25 * skala, posisi: [1.15 * skala, 0.65 * skala, -0.2], warna: 0x57b85c }),
-      buatBola({ jari: 1.05 * skala, posisi: [0.1, 1.35 * skala, 0.35], warna: 0x7ac74f })
+      buatBola({ jari: 1.9 * skala, posisi: [0, 0, 0], warna: 0x2f9e44, tekstur: teksturProsedural("daun", 3, 2), skala: [1.15, 0.9, 1.15] }),
+      buatBola({ jari: 1.35 * skala, posisi: [-1.15 * skala, 0.55 * skala, 0.25], warna: 0x37b24d, tekstur: teksturProsedural("daun", 3, 2) }),
+      buatBola({ jari: 1.25 * skala, posisi: [1.15 * skala, 0.65 * skala, -0.2], warna: 0x57b85c, tekstur: teksturProsedural("daun", 3, 2) }),
+      buatBola({ jari: 1.05 * skala, posisi: [0.1, 1.35 * skala, 0.35], warna: 0x7ac74f, tekstur: teksturProsedural("daun", 3, 2) })
     );
     bendaHidup.tajuk.push(tajuk);
     scene.add(batang, tajuk);
